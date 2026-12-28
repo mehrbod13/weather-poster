@@ -14,7 +14,7 @@
   @font-face {
     font-family: 'Vazirmatn';
     src: url('./assets/fonts/Vazirmatn-Bold.ttf') format('truetype');
-    font-weight: 700;
+    font-weight: 500 900;
     font-display: swap;
   }
 
@@ -898,6 +898,13 @@
     direction: rtl;
     text-align: right;
     letter-spacing: 0;
+  }
+  @font-face {
+    font-family: 'Lalezar';
+    src: url('./assets/fonts/Lalezar-Regular.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
   }
 </style>
 </head>
@@ -1885,8 +1892,8 @@ async function getEmbeddedFontCss() {
   if (state.fontCssCache) return state.fontCssCache;
   const fonts = [
     { family: 'Vazirmatn', weight: '400', url: './assets/fonts/Vazirmatn-Regular.ttf' },
-    { family: 'Vazirmatn', weight: '700', url: './assets/fonts/Vazirmatn-Bold.ttf' },
-    { family: 'Lalezar', weight: '400', url: './assets/fonts/Lalezar-Regular.ttf' },
+    { family: 'Vazirmatn', weight: '500 900', url: './assets/fonts/Vazirmatn-Bold.ttf' },
+    { family: 'Lalezar', weight: '400 900', url: './assets/fonts/Lalezar-Regular.ttf' },
   ];
   const rules = await Promise.all(
     fonts.map(async (f) => {
@@ -2068,6 +2075,13 @@ $('refreshGalleryBtn').disabled = true;
   setSavePill('ok', 'دموی زنده');
   state.ready = true;
 
+  // Preload Lalezar & Vazirmatn so SVG poster displays authentic typography immediately
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load('400 40px Lalezar'),
+      document.fonts.load('700 20px Vazirmatn'),
+    ]).catch(() => {});
+  }
   // Render live Tehran preview automatically on load
   triggerRender(true);
 })();
