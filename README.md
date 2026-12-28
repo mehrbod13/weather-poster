@@ -4,22 +4,26 @@
 
 **تولید و ارسال خودکار پوستر اینفوگرافیک ۲۴ ساعتهٔ هواشناسی به زبان فارسی در تلگرام**
 
-مبتنی بر داده‌های واقعی [Open-Meteo](https://open-meteo.com/) · رندر برداری با `@resvg/resvg-js` · پنل مدیریت وب با `FastAPI`
+<p dir="rtl">مبتنی بر داده‌های واقعی <a href="https://open-meteo.com/"><bdi>Open-Meteo</bdi></a> · رندر برداری با <code dir="ltr">@resvg/resvg-js</code> · پنل مدیریت وب با <code dir="ltr">FastAPI</code></p>
 
 ![Version](https://img.shields.io/badge/version-2.2.0-0ea5e9?style=flat-square)
 ![Python](https://img.shields.io/badge/python-%3E%3D3.10-3776ab?style=flat-square)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
 
-[پیش‌نمایش](#پیش‌نمایش) · [ویژگی‌ها](#ویژگی‌ها) · [نصب](#نصب) · [اجرا](#اجرا) · [پیکربندی](#پیکربندی) · [ساختار پروژه](#ساختار-پروژه)
+<p dir="rtl"><a href="#پیش‌نمایش">پیش‌نمایش</a> · <a href="#ویژگی‌ها">ویژگی‌ها</a> · <a href="#نصب">نصب</a> · <a href="#اجرا">اجرا</a> · <a href="#پیکربندی">پیکربندی</a> · <a href="#ساختار-پروژه">ساختار پروژه</a></p>
 
 </div>
 
 ---
 
+<div dir="rtl" align="right">
+
 ## پیش‌نمایش
 
 ### نمونهٔ پوسترها
+
+</div>
 
 <div align="center">
 <table>
@@ -38,7 +42,11 @@
 </table>
 </div>
 
+<div dir="rtl" align="right">
+
 ### پنل مدیریت وب
+
+</div>
 
 <div align="center">
 <table>
@@ -59,26 +67,56 @@
 
 ---
 
+<div dir="rtl" align="right">
+
 ## ویژگی‌ها
 
-| توضیح | قابلیت |
-| ---: | ---: |
-| جستجوی زنده از Open-Meteo Geocoding و محاسبهٔ دقیق طلوع، غروب و ساعت محلی | **هر شهر و منطقهٔ زمانی** |
-| در صورت قطعی Open-Meteo، هیچ پوستر جعلی تولید یا ارسال نمی‌شود | **بدون دادهٔ ساختگی** |
-| ۴ سطح آماده (`1200px` تا `4800px`) یا عرض دلخواه (`600`–`6000`) + ذخیرهٔ `SVG` | **کیفیت انعطاف‌پذیر** |
-| تنظیم شهر، ظاهر، واحدها، تست ربات، کشف `chat_id`، کپشن، پیش‌نمایش و گالری | **پنل وب واکنش‌گرا** |
-| حالت‌های `document`، `photo` و `both` + ارسال بی‌صدا و کپشن پویا | **ارسال هوشمند تلگرام** |
-| نوشتن اتمی `.env` با دسترسی `0600`، اعتبارسنجی مسیرها و محافظت `Host`/`Origin`/CSRF | **امنیت و پایداری** |
+<table dir="rtl" width="100%">
+  <thead>
+    <tr>
+      <th dir="rtl" align="right">قابلیت</th>
+      <th dir="rtl" align="right">توضیح</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td dir="rtl" align="right"><strong>هر شهر و منطقهٔ زمانی</strong></td>
+      <td dir="rtl" align="right">جستجوی زنده با <code dir="ltr">Open-Meteo Geocoding</code> و محاسبهٔ دقیق طلوع، غروب و ساعت محلی</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><strong>بدون دادهٔ ساختگی</strong></td>
+      <td dir="rtl" align="right">در صورت در دسترس نبودن <code dir="ltr">Open-Meteo</code>، هیچ پوستر جعلی تولید یا ارسال نمی‌شود</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><strong>کیفیت انعطاف‌پذیر</strong></td>
+      <td dir="rtl" align="right">۴ سطح آماده (<code dir="ltr">1200px</code> تا <code dir="ltr">4800px</code>) یا عرض دلخواه (<code dir="ltr">600</code> تا <code dir="ltr">6000</code>) همراه با ذخیرهٔ <code dir="ltr">SVG</code></td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><strong>پنل وب واکنش‌گرا</strong></td>
+      <td dir="rtl" align="right">تنظیم شهر، ظاهر، واحدها، تست ربات، یافتن خودکار <code dir="ltr">chat_id</code>، کپشن، پیش‌نمایش و گالری</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><strong>ارسال هوشمند تلگرام</strong></td>
+      <td dir="rtl" align="right">پشتیبانی از حالت‌های <code dir="ltr">document</code>، <code dir="ltr">photo</code> و <code dir="ltr">both</code> همراه با ارسال بی‌صدا و کپشن پویا</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><strong>امنیت و پایداری</strong></td>
+      <td dir="rtl" align="right">نوشتن اتمی فایل <code dir="ltr">.env</code> با دسترسی <code dir="ltr">0600</code>، اعتبارسنجی مسیرها و محافظت <code dir="ltr">Host / Origin / CSRF</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
 ## نصب
 
-پیش‌نیازها: **Node.js `>= 18`** و **Python `>= 3.10`** (با ماژول `venv`).
+<p dir="rtl">پیش‌نیازها: <code dir="ltr">Node.js &gt;= 18</code> و <code dir="ltr">Python &gt;= 3.10</code> (به همراه ماژول <code dir="ltr">venv</code>).</p>
 
 ### ۱. نصب سریع (پیشنهادی)
 
-اسکریپت نصب به‌صورت خودکار پیش‌نیازها را بررسی می‌کند، وابستگی‌های Node.js و `.venv` را می‌سازد و فایل‌های `config.json` و `.env` (با دسترسی `600`) را آماده می‌کند:
+<p dir="rtl">اسکریپت نصب به‌صورت خودکار پیش‌نیازها را بررسی می‌کند، وابستگی‌های <code dir="ltr">Node.js</code> و محیط <code dir="ltr">.venv</code> را می‌سازد و فایل‌های <code dir="ltr">config.json</code> و <code dir="ltr">.env</code> (با دسترسی <code dir="ltr">600</code>) را آماده می‌کند:</p>
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -88,7 +126,11 @@ bash scripts/setup.sh
 
 </div>
 
+<div dir="rtl" align="right">
+
 ### ۲. نصب دستی
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -111,9 +153,13 @@ install -m 600 .env.example .env
 
 ---
 
+<div dir="rtl" align="right">
+
 ## اجرا
 
 ### پنل وب (پیشنهادی)
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -123,9 +169,13 @@ bash scripts/run-web.sh
 
 </div>
 
-سپس `http://127.0.0.1:8000` را در مرورگر باز کنید. در صورت نبودن پیش‌نیاز رندر، پنل به‌صورت خودکار از طریق مودال راهنمای نصب را نمایش می‌دهد.
+<div dir="rtl" align="right">
+
+<p dir="rtl">سپس آدرس <code dir="ltr">http://127.0.0.1:8000</code> را در مرورگر باز کنید. در صورت نبودن پیش‌نیاز رندر، پنل به‌صورت خودکار از طریق مودال راهنمای نصب را نمایش می‌دهد.</p>
 
 ### خط فرمان (CLI)
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -148,9 +198,13 @@ bash scripts/run-daily.sh
 
 </div>
 
+<div dir="rtl" align="right">
+
 ### زمان‌بندی روزانه (Cron)
 
-دستور دقیق متناسب با مسیر پروژه در تب **زمان‌بندی** پنل وب ساخته می‌شود. نمونهٔ روزانه ساعت ۶ صبح به وقت تهران:
+<p dir="rtl">دستور دقیق متناسب با مسیر پروژه در تب <strong>زمان‌بندی</strong> پنل وب ساخته می‌شود. نمونهٔ روزانه ساعت ۶ صبح به وقت تهران:</p>
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -162,19 +216,52 @@ bash scripts/run-daily.sh
 
 ---
 
+<div dir="rtl" align="right">
+
 ## پیکربندی
 
-### سطوح کیفیت (`output.quality`)
+### سطوح کیفیت (<code dir="ltr">output.quality</code>)
 
-| مقدار | ابعاد (px) | کاربرد |
-| :--- | :--- | :--- |
-| `low` | `1200×1600` | پیش‌نمایش سریع |
-| `medium` | `2400×3200` | تعادل حجم و وضوح |
-| `high` | `3600×4800` | پیش‌فرض برای موبایل و دسکتاپ |
-| `ultra` | `4800×6400` | حداکثر وضوح (`document`) |
-| `custom` | `600`–`6000` | عرض دلخواه با `output.width` |
+<table dir="rtl" width="100%">
+  <thead>
+    <tr>
+      <th dir="rtl" align="right">مقدار</th>
+      <th dir="rtl" align="right">ابعاد (px)</th>
+      <th dir="rtl" align="right">کاربرد</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td dir="rtl" align="right"><code dir="ltr">low</code></td>
+      <td dir="rtl" align="right"><code dir="ltr">1200×1600</code></td>
+      <td dir="rtl" align="right">پیش‌نمایش سریع</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><code dir="ltr">medium</code></td>
+      <td dir="rtl" align="right"><code dir="ltr">2400×3200</code></td>
+      <td dir="rtl" align="right">تعادل حجم و وضوح</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><code dir="ltr">high</code></td>
+      <td dir="rtl" align="right"><code dir="ltr">3600×4800</code></td>
+      <td dir="rtl" align="right">پیش‌فرض برای موبایل و دسکتاپ</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><code dir="ltr">ultra</code></td>
+      <td dir="rtl" align="right"><code dir="ltr">4800×6400</code></td>
+      <td dir="rtl" align="right">حداکثر وضوح (<code dir="ltr">document</code>)</td>
+    </tr>
+    <tr>
+      <td dir="rtl" align="right"><code dir="ltr">custom</code></td>
+      <td dir="rtl" align="right"><code dir="ltr">600–6000</code></td>
+      <td dir="rtl" align="right">عرض دلخواه با <code dir="ltr">output.width</code></td>
+    </tr>
+  </tbody>
+</table>
 
-### متغیرهای کپشن (`telegram.caption_template`)
+### متغیرهای کپشن (<code dir="ltr">telegram.caption_template</code>)
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -182,11 +269,17 @@ bash scripts/run-daily.sh
 
 </div>
 
-> در صورت اجرای پنل روی آدرس غیرمحلی (`WEB_HOST=0.0.0.0`)، متغیر `DASHBOARD_TOKEN` را تنظیم کنید تا مسیرهای `/api/*` با `Authorization: Bearer <token>` محافظت شوند.
+<div dir="rtl" align="right">
+
+<blockquote dir="rtl">
+در صورت اجرای پنل روی آدرس غیرمحلی (<code dir="ltr">WEB_HOST=0.0.0.0</code>)، متغیر <code dir="ltr">DASHBOARD_TOKEN</code> را تنظیم کنید تا مسیرهای <code dir="ltr">/api/*</code> با هدر <code dir="ltr">Authorization: Bearer &lt;token&gt;</code> محافظت شوند.
+</blockquote>
 
 ---
 
 ## تست‌ها
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -203,7 +296,11 @@ npm run test:node
 
 ---
 
+<div dir="rtl" align="right">
+
 ## ساختار پروژه
+
+</div>
 
 <div dir="ltr" align="left">
 
@@ -241,6 +338,10 @@ weather-poster/
 
 ---
 
+<div dir="rtl" align="right">
+
 ## مجوزها
 
-کد پروژه تحت مجوز **MIT** منتشر شده است ([LICENSE](LICENSE)). فونت‌های `Vazirmatn` و `Lalezar` تحت مجوز **SIL Open Font License 1.1** هستند ([Vazirmatn-LICENSE.txt](assets/fonts/Vazirmatn-LICENSE.txt) · [Lalezar-LICENSE.txt](assets/fonts/Lalezar-LICENSE.txt)).
+<p dir="rtl">کد پروژه تحت مجوز <code dir="ltr">MIT</code> منتشر شده است (<a href="LICENSE">LICENSE</a>). فونت‌های <code dir="ltr">Vazirmatn</code> و <code dir="ltr">Lalezar</code> تحت مجوز <code dir="ltr">SIL Open Font License 1.1</code> هستند (<a href="assets/fonts/Vazirmatn-LICENSE.txt">Vazirmatn-LICENSE.txt</a> · <a href="assets/fonts/Lalezar-LICENSE.txt">Lalezar-LICENSE.txt</a>).</p>
+
+</div>
