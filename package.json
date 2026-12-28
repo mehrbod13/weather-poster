@@ -1,0 +1,30 @@
+{
+  "name": "weather-poster-telegram",
+  "version": "2.0.0",
+  "description": "Configurable Persian (RTL) daily weather infographic poster generator and Telegram sender powered by Open-Meteo",
+  "type": "module",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "render": "bash scripts/render-only.sh",
+    "daily": "bash scripts/run-daily.sh",
+    "web": "bash scripts/run-web.sh",
+    "test:node": "node --test tests/test_poster_engine.mjs"
+  },
+  "keywords": [
+    "weather",
+    "persian",
+    "rtl",
+    "telegram",
+    "poster",
+    "infographic",
+    "open-meteo",
+    "fastapi"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

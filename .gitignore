@@ -1,0 +1,13 @@
+node_modules/
+.env
+config.json
+sent-log.json
+output/*
+!output/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.log
+.DS_Store

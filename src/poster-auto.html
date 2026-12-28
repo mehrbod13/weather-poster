@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیش‌نمایش زنده پوستر هواشناسی</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;500;800&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #04131a; overflow: hidden; font-family: Vazirmatn, Tahoma, sans-serif; color: #e2f1f5; }
+  #poster { display: block; width: 100vw; height: 100vh; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="status">در حال دریافت اطلاعات هواشناسی…</div>
+<svg id="poster" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" direction="rtl"></svg>
+
+<script type="module">
+import { buildPosterSvg, fetchWeatherData, formatLocalDate, DEFAULT_CONFIG } from './poster-engine.mjs';
+
+const params = new URLSearchParams(location.search);
+const city = {
+  ...DEFAULT_CONFIG.city,
+  name_fa: params.get('city') || DEFAULT_CONFIG.city.name_fa,
+  region_fa: params.get('region') ?? DEFAULT_CONFIG.city.region_fa,
+  latitude: Number(params.get('lat') || DEFAULT_CONFIG.city.latitude),
+  longitude: Number(params.get('lon') || DEFAULT_CONFIG.city.longitude),
+  timezone: params.get('tz') || DEFAULT_CONFIG.city.timezone,
+};
+const date = params.get('date') || formatLocalDate(city.timezone);
+const posterCfg = {
+  ...DEFAULT_CONFIG.poster,
+  theme: params.get('theme') || 'auto',
+  calendar: params.get('calendar') || 'jalali',
+  temperature_unit: params.get('temp_unit') || 'celsius',
+  wind_unit: params.get('wind_unit') || 'kmh',
+};
+
+(async () => {
+  const statusEl = document.getElementById('status');
+  try {
+    const data = await fetchWeatherData(city, date, { timeout_seconds: 20, retries: 2, retry_delay_seconds: 3 });
+    const { innerSvg } = buildPosterSvg(data, posterCfg);
+    document.getElementById('poster').innerHTML = innerSvg;
+    statusEl.remove();
+    document.title = `پوستر هوای ${city.name_fa} (${date})`;
+  } catch (err) {
+    statusEl.textContent = 'خطا در دریافت داده: ' + err.message;
+  }
+})();
+</script>
+</body>
+</html>

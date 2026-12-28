@@ -1,0 +1,43 @@
+{
+  "city": {
+    "name_fa": "تهران",
+    "name_en": "Tehran",
+    "slug": "tehran",
+    "region_fa": "تهران",
+    "country_fa": "ایران",
+    "latitude": 35.6892,
+    "longitude": 51.389,
+    "timezone": "Asia/Tehran"
+  },
+  "output": {
+    "quality": "high",
+    "width": 3600,
+    "save_svg": false,
+    "filename_template": "weather-{slug}-{date}.png"
+  },
+  "poster": {
+    "theme": "auto",
+    "calendar": "jalali",
+    "temperature_unit": "celsius",
+    "wind_unit": "kmh",
+    "show_headline": true,
+    "custom_headline": "",
+    "show_footer_source": true
+  },
+  "telegram": {
+    "send_mode": "document",
+    "caption_template": "🌦 پوستر هوای {city} | {weekday} {day} {month} {year}\n🌡 دما: {temp_min}° تا {temp_max}° | وضعیت: {condition}",
+    "disable_notification": false,
+    "parse_mode": ""
+  },
+  "network": {
+    "timeout_seconds": 30,
+    "retries": 3,
+    "retry_delay_seconds": 10
+  },
+  "schedule": {
+    "enabled": true,
+    "time": "06:00",
+    "timezone": "Asia/Tehran"
+  }
+}
