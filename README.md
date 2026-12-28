@@ -1,192 +1,246 @@
-# 🌦 پوستر هواشناسی تلگرام (Weather Poster Telegram)
+<div align="center">
 
-ابزار تولید و ارسال خودکار **پوستر اینفوگرافیک ۲۴ ساعتهٔ هواشناسی به زبان فارسی (RTL)** برای **هر شهری در ایران و جهان**، مبتنی بر داده‌های واقعی [Open-Meteo](https://open-meteo.com/) و ارسال به گروه یا کانال تلگرام با کیفیت قابل تنظیم.
+# Weather Poster Telegram
 
-> **بدون دادهٔ ساختگی:** اگر سرویس Open-Meteo در دسترس نباشد، هیچ پوستر جعلی تولید یا ارسال نمی‌شود.
+**تولید و ارسال خودکار پوستر اینفوگرافیک ۲۴ ساعتهٔ هواشناسی به زبان فارسی در تلگرام**
 
----
+مبتنی بر داده‌های واقعی [Open-Meteo](https://open-meteo.com/) · رندر برداری با `@resvg/resvg-js` · پنل مدیریت وب با `FastAPI`
 
-## ✨ ویژگی‌ها
+![Version](https://img.shields.io/badge/version-2.2.0-0ea5e9?style=flat-square)
+![Python](https://img.shields.io/badge/python-%3E%3D3.10-3776ab?style=flat-square)
+![Node](https://img.shields.io/badge/node-%3E%3D18-339933?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
 
-- **پشتیبانی کامل از هر شهر و منطقهٔ زمانی:** جستجوی زندهٔ شهرها از طریق Open-Meteo Geocoding، محاسبهٔ دقیق طلوع و غروب آفتاب بر اساس منطقهٔ زمانی خود شهر، و نام‌گذاری خودکار فایل خروجی.
-- **کیفیت خروجی قابل تنظیم:** انتخاب بین ۴ سطح کیفیت آماده (`low`، `medium`، `high`، `ultra`) یا عرض دلخواه از ۶۰۰ تا ۶۰۰۰ پیکسل، همراه با امکان ذخیرهٔ فایل برداری `SVG`.
-- **پنل وب مدرن و کامل (FastAPI):** تنظیم شهر، کیفیت، تم رنگی، واحدهای دما/باد، تست اتصال ربات تلگرام، کشف خودکار `chat_id`، ویرایشگر کپشن با پیش‌نمایش زنده، رندر و مشاهدهٔ آنلاین پوستر، ارسال آزمایشی و مدیریت آرشیو فایل‌ها.
-- **حالت‌های مختلف ارسال تلگرام:** ارسال به‌صورت فایل بدون فشرده‌سازی (`sendDocument`)، عکس معمولی (`sendPhoto`) یا هر دو (`both`) + ارسال بی‌صدا و کپشن پویا با متغیرهای دما و وضعیت هوا.
-- **معماری ماژولار و تمیز:** موتور تولید SVG مستقل از مرورگر (`src/poster-engine.mjs`) بدون `eval` یا DOM جعلی، اعتبارسنجی کامل تنظیمات با Pydantic v2، و ایزوله‌سازی کامل پایتون با `.venv`.
+[پیش‌نمایش](#پیش‌نمایش) · [ویژگی‌ها](#ویژگی‌ها) · [نصب](#نصب) · [اجرا](#اجرا) · [پیکربندی](#پیکربندی) · [ساختار پروژه](#ساختار-پروژه)
 
----
-
-## 📋 پیش‌نیازها
-
-- **Node.js** نسخهٔ `18` یا بالاتر (به همراه `npm`)
-- **Python** نسخهٔ `3.10` یا بالاتر (به همراه ماژول `venv`)
+</div>
 
 ---
 
-## 🚀 نصب و راه‌اندازی سریع (با محیط مجازی `venv`)
+## پیش‌نمایش
 
-### روش اول: اسکریپت خودکار (پیشنهادی)
+### نمونهٔ پوسترها
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="assets/images/poster-sunny.png" alt="نمونه پوستر هواشناسی تهران - تم آفتابی" height="340" />
+      <br />
+      <sub>تم آفتابی · تقویم شمسی</sub>
+    </td>
+    <td align="center">
+      <img src="assets/images/poster-snowy.png" alt="نمونه پوستر هواشناسی تهران - تم برفی با احتمال بارش" height="340" />
+      <br />
+      <sub>تم برفی · حلقهٔ احتمال بارش ساعتی</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+### پنل مدیریت وب
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="assets/images/panel-desktop.png" alt="پنل مدیریت وب - نسخه دسکتاپ" height="340" />
+      <br />
+      <sub>نسخهٔ دسکتاپ</sub>
+    </td>
+    <td align="center">
+      <img src="assets/images/panel-mobile.png" alt="پنل مدیریت وب - نسخه موبایل" height="340" />
+      <br />
+      <sub>نسخهٔ موبایل</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## ویژگی‌ها
+
+| قابلیت | توضیح |
+| :--- | :--- |
+| **هر شهر و منطقهٔ زمانی** | جستجوی زنده از Open-Meteo Geocoding و محاسبهٔ دقیق طلوع، غروب و ساعت محلی |
+| **بدون دادهٔ ساختگی** | در صورت قطعی Open-Meteo، هیچ پوستر جعلی تولید یا ارسال نمی‌شود |
+| **کیفیت انعطاف‌پذیر** | ۴ سطح آماده (`1200px` تا `4800px`) یا عرض دلخواه (`600`–`6000`) + ذخیرهٔ `SVG` |
+| **پنل وب واکنش‌گرا** | تنظیم شهر، ظاهر، واحدها، تست ربات، کشف `chat_id`، کپشن، پیش‌نمایش و گالری |
+| **ارسال هوشمند تلگرام** | حالت‌های `document`، `photo` و `both` + ارسال بی‌صدا و کپشن پویا |
+| **امنیت و پایداری** | نوشتن اتمی `.env` با دسترسی `0600`، اعتبارسنجی مسیرها و محافظت `Host`/`Origin`/CSRF |
+
+---
+
+## نصب
+
+پیش‌نیازها: **Node.js `>= 18`** و **Python `>= 3.10`** (با ماژول `venv`).
+
+### ۱. نصب سریع (پیشنهادی)
+
+اسکریپت نصب به‌صورت خودکار پیش‌نیازها را بررسی می‌کند، وابستگی‌های Node.js و `.venv` را می‌سازد و فایل‌های `config.json` و `.env` (با دسترسی `600`) را آماده می‌کند:
+
+<div dir="ltr" align="left">
 
 ```bash
 bash scripts/setup.sh
 ```
 
-این اسکریپت به‌صورت خودکار:
-1. وابستگی‌های Node.js (`@resvg/resvg-js`) را نصب می‌کند.
-2. محیط مجازی پایتون (`.venv`) را می‌سازد و پکیج‌های `requirements.txt` را داخل آن نصب می‌کند.
-3. فایل‌های `config.json` و `.env` (با دسترسی محدود `600`) را از روی نمونه‌ها ایجاد می‌کند.
+</div>
 
-### روش دوم: نصب دستی مرحله‌به‌مرحله
+### ۲. نصب دستی
+
+<div dir="ltr" align="left">
 
 ```bash
-# ۱. نصب وابستگی‌های Node.js
+# 1. Install Node.js dependencies
 npm install
 
-# ۲. ساخت و فعال‌سازی محیط مجازی پایتون (venv)
+# 2. Create and activate Python virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# ۳. ایجاد فایل‌های تنظیمات
+# 3. Create local configuration files
 cp config.example.json config.json
-cp .env.example .env
-chmod 600 .env
+install -m 600 .env.example .env
 ```
+
+</div>
 
 ---
 
-## 🖥️ پیکربندی آسان با پنل وب
+## اجرا
 
-برای اجرای داشبورد مدیریت:
+### پنل وب (پیشنهادی)
+
+<div dir="ltr" align="left">
 
 ```bash
 bash scripts/run-web.sh
 ```
 
-سپس مرورگر را روی آدرس زیر باز کنید:
+</div>
 
-```text
-http://127.0.0.1:8000
-```
+سپس `http://127.0.0.1:8000` را در مرورگر باز کنید. در صورت نبودن پیش‌نیاز رندر، پنل به‌صورت خودکار از طریق مودال راهنمای نصب را نمایش می‌دهد.
 
-در پنل وب می‌توانید:
-- **شهر و موقعیت:** هر شهری را جستجو کنید و نام فارسی/منطقهٔ نمایشی را ویرایش کنید.
-- **کیفیت و ظاهر:** سطح کیفیت (از `1200×1600` تا `4800×6400` یا عرض دلخواه)، ذخیرهٔ SVG، تم رنگی (خودکار یا دستی)، تقویم (شمسی/میلادی)، واحد دما (`°C`/`°F`) و واحد باد (`km/h`/`m/s`/`mph`) را تنظیم کنید.
-- **تلگرام و کپشن:** توکن ربات را تست کنید، لیست گروه‌ها/کانال‌ها را خودکار پیدا کنید، حالت ارسال (`document`/`photo`/`both`) و قالب کپشن را بچینید.
-- **پیش‌نمایش و ارسال زنده:** پیش‌نمایش سریع بگیرید، رندر با کیفیت اصلی انجام دهید و مستقیم به تلگرام بفرستید.
-- **زمان‌بندی و آرشیو:** کد آمادهٔ `Cron` و `Systemd` را کپی کنید و فایل‌های خروجی قبلی را ببینید یا حذف کنید.
+### خط فرمان (CLI)
 
----
-
-## ⚙️ ساختار `config.json` و سطوح کیفیت
-
-### سطوح کیفیت خروجی (`output.quality`)
-
-| مقدار | ابعاد (پیکسل) | کاربرد پیشنهادی |
-| :--- | :--- | :--- |
-| `low` | `1200×1600` | پیش‌نمایش سریع و ارسال به‌صورت `photo` |
-| `medium` | `2400×3200` | تعادل عالی بین حجم کم و خوانایی |
-| `high` | `3600×4800` | کیفیت بالا و خوانا روی موبایل و دسکتاپ (پیش‌فرض) |
-| `ultra` | `4800×6400` | حداکثر وضوح برای ارسال به‌صورت `document` |
-| `custom` | `600` تا `6000` | عرض دلخواه از طریق فیلد `output.width` |
-
-### متغیرهای قابل استفاده در `telegram.caption_template`
-
-`{city}` · `{region}` · `{date}` · `{weekday}` · `{day}` · `{month}` · `{year}` · `{temp_min}` · `{temp_max}` · `{temp_avg}` · `{condition}` · `{precipitation}` · `{humidity}` · `{wind_max}` · `{sunrise}` · `{sunset}`
-
----
-
-## ▶️ اجرای دستی (CLI)
+<div dir="ltr" align="left">
 
 ```bash
-# فقط ساخت پوستر (بر اساس config.json)
+# Render using config.json
 bash scripts/render-only.sh
 
-# ساخت پوستر برای تاریخ و کیفیت مشخص
+# Render a specific date and quality preset
 bash scripts/render-only.sh --date 2026-12-28 --quality medium
 
-# ساخت پوستر با عرض دلخواه (مثلاً 2000 پیکسل)
-bash scripts/render-only.sh --width 2000
+# Custom width with SVG output
+bash scripts/render-only.sh --width 2400 --save-svg
 
-# ساخت و ارسال روزانه به تلگرام
+# Override poster theme
+bash scripts/render-only.sh --theme rain
+
+# Render and send to Telegram
 bash scripts/run-daily.sh
 ```
 
----
+</div>
 
-## ⏰ زمان‌بندی خودکار (Cron و Systemd)
+### زمان‌بندی روزانه (Cron)
 
-در تب **«زمان‌بندی و آرشیو»** در پنل وب، دستور دقیق متناسب با مسیر پروژهٔ شما به‌صورت خودکار ساخته می‌شود. نمونهٔ Cron برای اجرای هر روز ساعت ۶ صبح به‌وقت تهران:
+دستور دقیق متناسب با مسیر پروژه در تب **زمان‌بندی** پنل وب ساخته می‌شود. نمونهٔ روزانه ساعت ۶ صبح به وقت تهران:
+
+<div dir="ltr" align="left">
 
 ```cron
-0 6 * * * cd /path/to/weather-poster-telegram && TZ=Asia/Tehran bash scripts/run-daily.sh >> output/cron.log 2>&1
+0 6 * * * cd '/path/to/weather-poster-telegram' && TZ='Asia/Tehran' bash scripts/run-daily.sh >> output/cron.log 2>&1
 ```
+
+</div>
 
 ---
 
-## 🧪 اجرای تست‌ها
+## پیکربندی
+
+### سطوح کیفیت (`output.quality`)
+
+| مقدار | ابعاد (px) | کاربرد |
+| :--- | :--- | :--- |
+| `low` | `1200×1600` | پیش‌نمایش سریع |
+| `medium` | `2400×3200` | تعادل حجم و وضوح |
+| `high` | `3600×4800` | پیش‌فرض برای موبایل و دسکتاپ |
+| `ultra` | `4800×6400` | حداکثر وضوح (`document`) |
+| `custom` | `600`–`6000` | عرض دلخواه با `output.width` |
+
+### متغیرهای کپشن (`telegram.caption_template`)
+
+<div dir="ltr" align="left">
+
+`{city}` · `{region}` · `{date}` · `{weekday}` · `{day}` · `{month}` · `{year}` · `{temp_min}` · `{temp_max}` · `{temp_avg}` · `{condition}` · `{precipitation}` · `{humidity}` · `{wind_max}` · `{sunrise}` · `{sunset}`
+
+</div>
+
+> در صورت اجرای پنل روی آدرس غیرمحلی (`WEB_HOST=0.0.0.0`)، متغیر `DASHBOARD_TOKEN` را تنظیم کنید تا مسیرهای `/api/*` با `Authorization: Bearer <token>` محافظت شوند.
+
+---
+
+## تست‌ها
+
+<div dir="ltr" align="left">
 
 ```bash
-# تست موتور تولید پوستر (Node.js)
+# Node.js tests (poster engine & CLI validation)
 npm run test:node
 
-# نصب وابستگی‌های تست پایتون (برای TestClient)
+# Python tests (config, security & isolated API checks)
 .venv/bin/pip install -r requirements-dev.txt
-
-# تست تنظیمات و APIهای پنل وب (Python)
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
+</div>
+
 ---
 
-## 📁 ساختار پروژه
+## ساختار پروژه
+
+<div dir="ltr" align="left">
 
 ```text
 weather-poster-telegram/
-├── assets/fonts/           # فونت‌های Vazirmatn و Lalezar با فایل‌های مجوز SIL OFL
-│   ├── Lalezar-LICENSE.txt
-│   └── Vazirmatn-LICENSE.txt
-├── output/                 # فایل‌های PNG/SVG تولیدشده (در git نادیده گرفته می‌شود)
-│   └── .gitkeep
+├── assets/
+│   ├── fonts/               # Vazirmatn & Lalezar (SIL OFL 1.1)
+│   └── images/              # README posters & dashboard screenshots
+├── output/                  # Generated PNG/SVG output (gitignored)
 ├── scripts/
-│   ├── setup.sh            # راه‌اندازی خودکار (.venv + npm + config)
-│   ├── run-web.sh          # اجرای پنل وب FastAPI
-│   ├── render-only.sh      # رندر بدون ارسال
-│   └── run-daily.sh        # رندر و ارسال روزانه (مناسب Cron/Systemd)
+│   ├── setup.sh             # Automated setup
+│   ├── run-web.sh           # Launch FastAPI dashboard
+│   ├── render-only.sh       # CLI render only
+│   └── run-daily.sh         # Daily render & Telegram send
 ├── src/
-│   ├── poster-engine.mjs   # موتور خالص تولید SVG و محاسبات هواشناسی
-│   ├── render-poster.mjs   # رندر CLI با @resvg/resvg-js
-│   ├── poster-auto.html    # صفحهٔ پیش‌نمایش محلی برای توسعه
-│   ├── config_manager.py   # اعتبارسنجی تنظیمات (Pydantic) و قالب‌بندی کپشن
-│   ├── telegram.py         # کلاینت تمیز Telegram Bot API
-│   └── runner.py           # هماهنگ‌کنندهٔ رندر و ارسال
-├── tests/                  # تست‌های واحد Node.js و Python
+│   ├── poster-engine.mjs    # Pure SVG engine & weather calculations
+│   ├── render-poster.mjs    # Headless CLI renderer (@resvg/resvg-js)
+│   ├── poster-auto.html     # Dev-only local browser preview
+│   ├── config_manager.py    # Pydantic config & atomic .env helpers
+│   ├── telegram.py          # Telegram Bot API client
+│   └── runner.py            # Render & send orchestrator
+├── tests/                   # Node.js & Python unit tests
 ├── web/
-│   ├── __init__.py
-│   ├── app.py              # بک‌اند FastAPI پنل مدیریت
-│   └── templates/index.html# رابط کاربری مدرن و فارسی (RTL)
+│   ├── app.py               # FastAPI backend
+│   └── templates/index.html # Responsive RTL web UI
 ├── .env.example
-├── .gitattributes
-├── .gitignore
 ├── config.example.json
-├── LICENSE
-├── package-lock.json
 ├── package.json
+├── requirements.txt
 ├── requirements-dev.txt
-└── requirements.txt
+└── LICENSE
 ```
 
----
-
-## 🛠️ عیب‌یابی
-
-- **خطای `Cannot find module '@resvg/resvg-js'`:** دستور `npm install` را در ریشهٔ پروژه اجرا کنید.
-- **خطای دسترسی یا نبودن پکیج‌های پایتون:** از محیط مجازی `.venv` استفاده کنید (`bash scripts/setup.sh`).
-- **چت یا گروه در «یافتن چت‌ها» نمایش داده نمی‌شود:** مطمئن شوید ربات به گروه/کانال اضافه شده و پس از آن حداقل یک پیام در گروه ارسال شده باشد.
+</div>
 
 ---
 
-## 📄 مجوزها
+## مجوزها
 
-کد پروژه تحت مجوز **MIT** منتشر شده است ([LICENSE](LICENSE)). فونت‌های `Vazirmatn` و `Lalezar` تحت مجوز **SIL Open Font License 1.1** در مسیر `assets/fonts/` قرار دارند ([Vazirmatn-LICENSE.txt](assets/fonts/Vazirmatn-LICENSE.txt) و [Lalezar-LICENSE.txt](assets/fonts/Lalezar-LICENSE.txt)).
+کد پروژه تحت مجوز **MIT** منتشر شده است ([LICENSE](LICENSE)). فونت‌های `Vazirmatn` و `Lalezar` تحت مجوز **SIL Open Font License 1.1** هستند ([Vazirmatn-LICENSE.txt](assets/fonts/Vazirmatn-LICENSE.txt) · [Lalezar-LICENSE.txt](assets/fonts/Lalezar-LICENSE.txt)).
