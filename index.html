@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پوستر هواشناسی — دموی زنده</title>
+<style>
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('./assets/fonts/Vazirmatn-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('./assets/fonts/Vazirmatn-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #09090b;
+    --bg-shell: #0e0e11;
+    --bg-card: #131317;
+    --bg-elev: #1a1a20;
+    --bg-input: #0b0b0e;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.16);
+    --border-focus: #38bdf8;
+    --text: #fafafa;
+    --text-2: #d4d4d8;
+    --muted: #71717a;
+    --muted-2: #a1a1aa;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --success: #22c55e;
+    --success-soft: rgba(34, 197, 94, 0.12);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.12);
+    --danger: #f43f5e;
+    --danger-soft: rgba(244, 63, 94, 0.12);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: var(--text); }
+  body {
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ic { width: 17px; height: 17px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ic-sm { width: 14px; height: 14px; }
+  .ic-lg { width: 20px; height: 20px; }
+
+  /* ===== App Shell ===== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: clamp(220px, 16vw, 260px) minmax(0, 1fr) clamp(340px, 26vw, 440px);
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-shell);
+    border-left: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--text);
+    color: var(--bg);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.25; }
+  .brand-sub { font-size: 11px; color: var(--muted-2); display: block; }
+
+  .nav-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .nav-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--muted-2);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 400;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: right;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+  .nav-item.active {
+    background: var(--bg-elev);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .nav-item.active .ic { color: var(--accent); }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Workspace */
+  .workspace { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(9, 9, 11, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mobile-brand-mark {
+    display: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+  .content { padding: clamp(20px, 2.5vw, 32px) clamp(20px, 3vw, 40px) 64px; max-width: 900px; width: 100%; margin: 0 auto; }
+
+  /* Preview Pane */
+  .preview-pane {
+    background: var(--bg-shell);
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .preview-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+  .preview-header h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-2); display: flex; align-items: center; gap: 7px; }
+  .poster-stage {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 200px;
+    border-radius: var(--radius);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  .poster-stage img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; border-radius: 6px; }
+  .poster-empty {
+    text-align: center;
+    padding: 28px;
+    color: var(--muted-2);
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .poster-empty-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--muted-2);
+  }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-shrink: 0; }
+  .telemetry-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .telemetry-item .ic { color: var(--muted-2); }
+
+  /* Status Pills */
+  .status-pill {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--muted-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .status-pill.ok { border-color: rgba(34, 197, 94, 0.3); color: var(--success); background: var(--success-soft); }
+  .status-pill.warn { border-color: rgba(245, 158, 11, 0.35); color: var(--warn); background: var(--warn-soft); cursor: pointer; }
+  .status-pill.saving { border-color: rgba(56, 189, 248, 0.35); color: var(--accent); background: var(--accent-soft); }
+  .status-pill.err { border-color: rgba(244, 63, 94, 0.35); color: var(--danger); background: var(--danger-soft); }
+  .status-pill.full { width: 100%; justify-content: space-between; border-radius: var(--radius-sm); padding: 8px 11px; }
+
+  .spinner {
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Cards */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.15s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text); }
+
+  /* Forms */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  textarea {
+    width: 100%;
+    padding: 9.5px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:hover, textarea:hover { border-color: var(--border-hover); }
+  input:focus, textarea:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  .ltr { direction: ltr; text-align: left; unicode-bidi: isolate; }
+  .hint { font-size: 12px; color: var(--muted-2); margin-top: 6px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* Segmented Control */
+  .segmented {
+    display: flex;
+    padding: 3px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    gap: 3px;
+  }
+  .seg-btn {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted-2);
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--bg-elev);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--border-hover);
+  }
+
+  /* Custom Dropdown */
+  .c-select { position: relative; width: 100%; }
+  .c-select-trigger {
+    width: 100%;
+    padding: 9.5px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: right;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .c-select-trigger:hover { border-color: var(--border-hover); }
+  .c-select.open .c-select-trigger {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+  }
+  .c-select-val { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-select-chevron { color: var(--muted-2); transition: transform 0.18s ease; }
+  .c-select.open .c-select-chevron { transform: rotate(180deg); color: var(--text); }
+  .c-select-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    inset-inline: 0;
+    z-index: 45;
+    background: #16161b;
+    border: 1px solid var(--border-hover);
+    border-radius: 11px;
+    padding: 5px;
+    box-shadow: var(--shadow-lg);
+    max-height: 256px;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .c-select.open .c-select-menu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .c-select-opt {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: right;
+  }
+  .c-select-opt:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+  .c-select-opt.selected { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .c-select-opt-main { display: inline-flex; align-items: center; gap: 8px; }
+  .swatch { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    padding: 9px 14px;
+    min-height: 39px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.14s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: #23232b; border-color: var(--border-hover); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn-primary:hover:not(:disabled) { background: #e4e4e7; border-color: #e4e4e7; }
+  .btn-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.3); }
+  .btn-accent:hover:not(:disabled) { background: rgba(56, 189, 248, 0.2); }
+  .btn-danger { color: var(--danger); border-color: rgba(244, 63, 94, 0.28); background: var(--danger-soft); }
+  .btn-sm { padding: 6px 10px; min-height: 32px; font-size: 12px; }
+
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; min-width: 0; }
+
+  /* Credentials Cards */
+  .cred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .cred-card {
+    padding: 12px;
+    border-radius: 11px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+  }
+  .cred-card.set { border-color: rgba(34, 197, 94, 0.28); }
+  .cred-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted-2); margin-bottom: 6px; }
+  .cred-top-label { display: inline-flex; align-items: center; gap: 5px; }
+  .cred-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    direction: ltr;
+    text-align: left;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* City Search */
+  .search-wrap { position: relative; }
+  .search-box { position: relative; }
+  .search-box input { padding-right: 38px; padding-left: 38px; }
+  .search-lead-ic {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-spinner {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    display: none;
+  }
+  .search-spinner.active { display: inline-flex; }
+  .search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline: 0;
+    z-index: 40;
+    background: #16161b;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    max-height: 290px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    display: none;
+  }
+  .search-results.open { display: block; }
+  .search-state {
+    padding: 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .search-item {
+    padding: 10px 13px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.12s ease;
+  }
+  .search-item:last-child { border-bottom: 0; }
+  .search-item:hover { background: rgba(255, 255, 255, 0.05); }
+  .search-item-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+  .search-item-meta { font-size: 11.5px; color: var(--muted-2); direction: ltr; flex-shrink: 0; }
+  .lazy-sentinel {
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Quality Presets */
+  .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+  .preset-card {
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    border-radius: 10px;
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+  .preset-card:hover { border-color: var(--border-hover); }
+  .preset-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .preset-card strong { display: block; font-size: 12.5px; margin-bottom: 2px; color: var(--text); }
+  .preset-card span { font-size: 11px; color: var(--muted-2); direction: ltr; display: block; }
+
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .switch-row span { font-size: 13px; font-weight: 700; color: var(--text-2); }
+  /* Switch placed beside a labeled input: match the 42px control height and bottom edge */
+  .field-switch { display: flex; align-items: flex-end; }
+  .field.field-switch { margin-bottom: 14px; }
+  .field-switch .switch-row {
+    width: 100%;
+    height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  .switch {
+    width: 40px;
+    height: 22px;
+    appearance: none;
+    background: #27272a;
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fafafa;
+    transition: transform 0.18s;
+  }
+  .switch:checked { background: var(--accent); }
+  .switch:checked::after { transform: translateX(-18px); }
+
+  /* Chips & Lists */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-2);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .caption-preview {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    white-space: pre-line;
+    color: var(--text-2);
+    margin-top: 8px;
+  }
+
+  .code-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-2);
+    margin-top: 6px;
+  }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .list-item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .list-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--muted-2);
+    flex-shrink: 0;
+  }
+  .list-item strong { font-size: 13px; display: block; word-break: break-word; }
+  .list-item small { color: var(--muted-2); font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .type-tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+  .modal {
+    width: 100%;
+    max-width: 500px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-hover);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .modal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--warn-soft);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--warn);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal h3 { margin: 0; font-size: 15.5px; }
+  .modal p { margin: 0 0 14px; font-size: 13px; color: var(--text-2); }
+  .cmd-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    margin-bottom: 12px;
+  }
+  .cmd-row code {
+    flex: 1;
+    direction: ltr;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--accent);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    z-index: 95;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-hover);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    max-width: calc(100vw - 32px);
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.ok { border-color: rgba(34, 197, 94, 0.45); }
+  #toast.ok .ic { color: var(--success); }
+  #toast.err { border-color: rgba(244, 63, 94, 0.45); }
+  #toast.err .ic { color: var(--danger); }
+
+  /* Mobile Bottom Navigation */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 50;
+    background: rgba(14, 14, 17, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+  }
+  .m-nav-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted-2);
+    padding: 6px 2px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 10.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .m-nav-btn.active { color: var(--accent); font-weight: 700; }
+
+  @media (max-height: 620px) and (min-width: 1181px) {
+    .preview-pane { overflow-y: auto; }
+    .poster-stage { flex: none; aspect-ratio: 3 / 4; max-height: 360px; }
+  }
+  @media (max-width: 1180px) {
+    .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
+    .preview-pane {
+      position: static;
+      height: auto;
+      overflow: visible;
+      border-right: 0;
+      border-top: 1px solid var(--border);
+      grid-column: 2;
+      padding: 24px 28px 40px;
+    }
+    .preview-pane > * { max-width: 440px; width: 100%; margin-inline: auto; }
+    .poster-stage { flex: none; aspect-ratio: 3 / 4; width: 100%; max-height: none; }
+  }
+  @media (max-width: 820px) {
+    .app-shell { grid-template-columns: 1fr; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .sidebar { display: none; }
+    .mobile-nav { display: grid; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .mobile-brand-mark { display: grid; }
+    .topbar { padding: 11px 14px; }
+    .content { padding: 14px 14px 28px; max-width: none; }
+    .card { padding: 16px; }
+    .preview-pane {
+      grid-column: 1;
+      display: none;
+      background: transparent;
+      border-top: 0;
+      padding: 14px;
+    }
+    .preview-pane.mobile-active { display: flex; }
+    .preview-pane > * { max-width: 400px; width: 100%; margin-inline: auto; }
+    .poster-stage { flex: none; aspect-ratio: 3 / 4; width: 100%; max-height: none; }
+    .workspace.mobile-hidden { display: none; }
+    .grid-2, .grid-3, .cred-grid { grid-template-columns: 1fr; }
+    .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .input-row { flex-direction: column; }
+    .input-row .btn { width: 100%; }
+    .search-item { flex-direction: column; align-items: flex-start; gap: 4px; }
+    #toast { bottom: calc(78px + env(safe-area-inset-bottom)); left: 14px; right: 14px; justify-content: center; }
+  }
+  @media (max-width: 380px) {
+    .telemetry-grid { grid-template-columns: 1fr; }
+    .preview-header { flex-wrap: wrap; }
+  }
+
+  .demo-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--warn-soft);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--warn);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .demo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    text-decoration: none;
+    background: var(--bg-card);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .demo-link:hover { border-color: var(--accent); color: var(--text); }
+  .poster-stage svg {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: block;
+    border-radius: 6px;
+  }
+  button:disabled, input:disabled { opacity: 0.48; cursor: not-allowed; }
+  #credTokenMasked, #credChatVal {
+    font-family: Vazirmatn, Tahoma, sans-serif;
+    direction: rtl;
+    text-align: right;
+    letter-spacing: 0;
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-cloud-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-thermometer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="ic ic-lg"><use href="#i-cloud-sun"/></svg></div>
+      <div>
+        <div class="brand-title">پوستر هواشناسی</div>
+        <span class="brand-sub">ارسال روزانه تلگرام</span>
+      </div>
+    </div>
+
+    <nav class="nav-group" role="tablist">
+      <button class="nav-item active" data-tab="city" data-title="شهر">
+        <svg class="ic"><use href="#i-map-pin"/></svg><span>شهر</span>
+      </button>
+      <button class="nav-item" data-tab="output" data-title="پوستر">
+        <svg class="ic"><use href="#i-sliders"/></svg><span>پوستر</span>
+      </button>
+      <button class="nav-item" data-tab="telegram" data-title="تلگرام">
+        <svg class="ic"><use href="#i-send"/></svg><span>تلگرام</span>
+      </button>
+      <button class="nav-item" data-tab="schedule" data-title="زمان‌بندی و آرشیو">
+        <svg class="ic"><use href="#i-clock"/></svg><span>زمان‌بندی</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-pill full" id="diagNodeSide">
+        <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ic ic-sm"><use href="#i-terminal"/></svg>موتور مرورگر</span>
+        <span id="diagNodeSideText">…</span>
+      </div>
+      <div class="status-pill full" id="diagBotSide">
+        <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ic ic-sm"><use href="#i-send"/></svg>حالت دمو</span>
+        <span id="diagBotSideText">…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="workspace" id="mainWorkspace">
+    <header class="topbar">
+      <div class="topbar-title-wrap">
+        <div class="mobile-brand-mark"><svg class="ic"><use href="#i-cloud-sun"/></svg></div>
+        <h1 id="pageTitle">شهر</h1>
+      </div>
+      <div class="topbar-right">
+        <a class="demo-link" href="https://github.com/mehrbod13/weather-poster" target="_blank" rel="noopener noreferrer"><span>GitHub</span></a>
+        <span class="status-pill ok" id="saveStatePill">
+          <svg class="ic ic-sm"><use href="#i-check"/></svg><span>ذخیره شد</span>
+        </span>
+        <span class="status-pill warn" id="diagNodeTop" style="display:none">
+          <svg class="ic ic-sm"><use href="#i-alert"/></svg><span>نیاز به نصب</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- TAB 1: CITY -->
+      <section class="tab-panel active" id="tab-city">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">انتخاب شهر</h2>
+          </div>
+          <div class="field search-wrap">
+            <div class="search-box">
+              <svg class="ic search-lead-ic"><use href="#i-search"/></svg>
+              <input id="citySearch" type="text" autocomplete="off" placeholder="جستجوی نام شهر…">
+              <span id="citySearchSpinner" class="search-spinner"><span class="spinner"></span></span>
+            </div>
+            <div id="cityResults" class="search-results"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">مشخصات مکان</h2>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cityNameFa">نام نمایشی</label>
+              <input id="cityNameFa" type="text" data-autosave="text">
+            </div>
+            <div class="field">
+              <label for="cityRegionFa">استان یا منطقه</label>
+              <input id="cityRegionFa" type="text" placeholder="گیلان" data-autosave="text">
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="cityLat">عرض جغرافیایی</label>
+              <input id="cityLat" type="number" step="0.0001" class="ltr mono" data-autosave="text">
+            </div>
+            <div class="field">
+              <label for="cityLon">طول جغرافیایی</label>
+              <input id="cityLon" type="number" step="0.0001" class="ltr mono" data-autosave="text">
+            </div>
+            <div class="field">
+              <label for="cityTz">منطقهٔ زمانی</label>
+              <input id="cityTz" type="text" class="ltr mono" placeholder="Asia/Tehran" data-autosave="text">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="citySlug">نام لاتین فایل</label>
+              <input id="citySlug" type="text" class="ltr mono" placeholder="tehran" data-autosave="text">
+            </div>
+            <div class="field">
+              <label for="cityCountryFa">کشور</label>
+              <input id="cityCountryFa" type="text" placeholder="ایران" data-autosave="text">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: OUTPUT & POSTER -->
+      <section class="tab-panel" id="tab-output">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">کیفیت خروجی</h2>
+          </div>
+
+          <div class="preset-grid" id="qualityPresets"></div>
+
+          <div class="field" style="margin-top:16px">
+            <label for="outputWidth">ابعاد تصویر: <span id="widthDisplay" class="mono ltr" style="color:var(--accent)">3600×4800</span></label>
+            <input id="outputWidth" type="range" min="600" max="6000" step="100" value="3600">
+          </div>
+
+          <div class="grid-2" style="margin-top:14px">
+            <div class="field">
+              <label for="filenameTemplate">الگوی نام فایل</label>
+              <input id="filenameTemplate" type="text" class="ltr mono" placeholder="weather-{slug}-{date}.png" data-autosave="text">
+            </div>
+            <div class="field field-switch">
+              <div class="switch-row">
+                <span>ذخیره نسخهٔ SVG</span>
+                <input id="saveSvg" type="checkbox" class="switch" data-autosave="instant">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">ظاهر و واحدها</h2>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>تم رنگی</label>
+              <div class="c-select" id="ddTheme"></div>
+            </div>
+            <div class="field">
+              <label>تقویم</label>
+              <div class="segmented" id="segCalendar">
+                <button type="button" class="seg-btn" data-val="jalali">شمسی</button>
+                <button type="button" class="seg-btn" data-val="gregorian">میلادی</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>واحد دما</label>
+              <div class="segmented" id="segTempUnit">
+                <button type="button" class="seg-btn" data-val="celsius">سانتی‌گراد</button>
+                <button type="button" class="seg-btn" data-val="fahrenheit">فارنهایت</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>سرعت باد</label>
+              <div class="segmented" id="segWindUnit">
+                <button type="button" class="seg-btn" data-val="kmh">km/h</button>
+                <button type="button" class="seg-btn" data-val="ms">m/s</button>
+                <button type="button" class="seg-btn" data-val="mph">mph</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <span>نمایش جملهٔ روز</span>
+            <input id="showHeadline" type="checkbox" class="switch" data-autosave="instant">
+          </div>
+
+          <div class="field">
+            <label for="customHeadline">متن دلخواه (اختیاری)</label>
+            <input id="customHeadline" type="text" placeholder="در صورت خالی بودن، خودکار انتخاب می‌شود" data-autosave="text">
+          </div>
+
+          <div class="switch-row" style="margin-bottom:0">
+            <span>نمایش پاورقی منبع</span>
+            <input id="showFooterSource" type="checkbox" class="switch" data-autosave="instant">
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TELEGRAM -->
+      <section class="tab-panel" id="tab-telegram">
+        <div class="demo-banner">
+          <svg class="ic"><use href="#i-alert"/></svg>
+          <span>این نسخهٔ <strong>دموی استاتیک</strong> روی GitHub Pages است؛ ذخیرهٔ توکن و ارسال به تلگرام غیرفعال است. ویرایشگر و پیش‌نمایش کپشن کاملاً فعال‌اند.</span>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">حساب ربات</h2>
+          </div>
+
+          <div class="cred-grid">
+            <div class="cred-card" id="credTokenCard">
+              <div class="cred-top">
+                <span class="cred-top-label"><svg class="ic ic-sm"><use href="#i-key"/></svg>توکن ربات</span>
+                <span id="credTokenBadge">ثبت‌نشده</span>
+              </div>
+              <div class="cred-val" id="credTokenMasked">—</div>
+            </div>
+            <div class="cred-card" id="credChatCard">
+              <div class="cred-top">
+                <span class="cred-top-label"><svg class="ic ic-sm"><use href="#i-hash"/></svg>شناسهٔ چت</span>
+                <span id="credChatBadge">ثبت‌نشده</span>
+              </div>
+              <div class="cred-val" id="credChatVal">—</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="botToken">توکن ربات</label>
+            <div class="input-row">
+              <input id="botToken" type="password" class="ltr mono" placeholder="123456789:AA...">
+              <button class="btn" id="testBotBtn" type="button">
+                <svg class="ic ic-sm"><use href="#i-check"/></svg><span>بررسی اتصال</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="chatId">شناسهٔ چت</label>
+            <div class="input-row">
+              <input id="chatId" type="text" class="ltr mono" placeholder="-1001234567890" data-autosave="text">
+              <button class="btn" id="findChatsBtn" type="button">
+                <svg class="ic ic-sm"><use href="#i-search"/></svg><span>دریافت چت‌ها</span>
+              </button>
+            </div>
+            <div class="hint">برای نمایش چت، ابتدا یک پیام به ربات بفرستید.</div>
+            <div id="discoveredChats" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">تنظیمات ارسال</h2>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>نوع ارسال</label>
+              <div class="c-select" id="ddSendMode"></div>
+            </div>
+            <div class="field">
+              <label>قالب متن</label>
+              <div class="c-select" id="ddParseMode"></div>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <span>ارسال بی‌صدا</span>
+            <input id="disableNotification" type="checkbox" class="switch" data-autosave="instant">
+          </div>
+
+          <div class="field">
+            <label for="captionTemplate">متن کپشن</label>
+            <textarea id="captionTemplate" data-autosave="text"></textarea>
+            <div class="chips" id="captionVars">
+              <button type="button" class="chip" data-var="{city}">{city}</button>
+              <button type="button" class="chip" data-var="{region}">{region}</button>
+              <button type="button" class="chip" data-var="{date}">{date}</button>
+              <button type="button" class="chip" data-var="{weekday}">{weekday}</button>
+              <button type="button" class="chip" data-var="{day}">{day}</button>
+              <button type="button" class="chip" data-var="{month}">{month}</button>
+              <button type="button" class="chip" data-var="{year}">{year}</button>
+              <button type="button" class="chip" data-var="{temp_min}">{temp_min}</button>
+              <button type="button" class="chip" data-var="{temp_max}">{temp_max}</button>
+              <button type="button" class="chip" data-var="{temp_avg}">{temp_avg}</button>
+              <button type="button" class="chip" data-var="{condition}">{condition}</button>
+              <button type="button" class="chip" data-var="{precipitation}">{precipitation}</button>
+              <button type="button" class="chip" data-var="{humidity}">{humidity}</button>
+              <button type="button" class="chip" data-var="{wind_max}">{wind_max}</button>
+              <button type="button" class="chip" data-var="{sunrise}">{sunrise}</button>
+              <button type="button" class="chip" data-var="{sunset}">{sunset}</button>
+            </div>
+            <div class="caption-preview" id="captionPreviewBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SCHEDULE & GALLERY -->
+      <section class="tab-panel" id="tab-schedule">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">ارسال خودکار روزانه</h2>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="scheduleTime">ساعت ارسال</label>
+              <input id="scheduleTime" type="time" class="ltr mono" value="06:00" data-autosave="instant">
+            </div>
+            <div class="field">
+              <label for="scheduleTz">منطقهٔ زمانی</label>
+              <input id="scheduleTz" type="text" class="ltr mono" value="Asia/Tehran" data-autosave="text">
+            </div>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+              <label style="margin:0">Crontab</label>
+              <button type="button" class="btn btn-sm" id="copyCronBtn">
+                <svg class="ic ic-sm"><use href="#i-copy"/></svg><span>کپی</span>
+              </button>
+            </div>
+            <div class="code-box" id="cronSnippet"></div>
+          </div>
+          <div class="field">
+            <label>Systemd</label>
+            <div class="code-box" id="systemdSnippet"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">فایل‌های خروجی</h2>
+            <button type="button" class="btn btn-sm" id="refreshGalleryBtn">
+              <svg class="ic ic-sm"><use href="#i-refresh"/></svg><span>به‌روزرسانی</span>
+            </button>
+          </div>
+          <div id="outputGallery"><div class="hint">در حال بارگذاری…</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Live Preview Pane -->
+  <aside class="preview-pane" id="previewPane">
+    <div class="preview-header">
+      <h2><svg class="ic"><use href="#i-image"/></svg>پیش‌نمایش</h2>
+      <input id="renderDate" type="date" class="ltr mono" style="width:auto;padding:5px 9px;font-size:12px">
+    </div>
+
+    <div class="poster-stage" id="posterFrame">
+      <div class="poster-empty">
+        <div class="poster-empty-icon"><svg class="ic ic-lg"><use href="#i-cloud-sun"/></svg></div>
+        <span>هنوز پیش‌نمایشی ساخته نشده است</span>
+      </div>
+    </div>
+
+    <div class="telemetry-grid" id="renderMeta" style="display:none"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+      <div class="grid-2" style="gap:8px">
+        <button class="btn btn-accent" id="previewBtn" type="button">
+          <svg class="ic ic-sm"><use href="#i-zap"/></svg><span>پیش‌نمایش</span>
+        </button>
+        <button class="btn" id="fullRenderBtn" type="button">
+          <svg class="ic ic-sm"><use href="#i-image"/></svg><span>رندر کامل</span>
+        </button>
+      </div>
+      <button class="btn btn-primary" id="sendNowBtn" type="button" style="width:100%">
+        <svg class="ic ic-sm"><use href="#i-send"/></svg><span>ارسال به تلگرام</span>
+      </button>
+      <div class="grid-2" id="downloadRow" style="display:none;gap:8px">
+        <a class="btn" id="downloadBtn" href="#" download style="width:100%">
+          <svg class="ic ic-sm"><use href="#i-download"/></svg><span>دانلود PNG</span>
+        </a>
+        <a class="btn" id="downloadSvgBtn" href="#" download style="width:100%">
+          <svg class="ic ic-sm"><use href="#i-download"/></svg><span>دانلود SVG</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" role="tablist">
+  <button class="m-nav-btn active" data-tab="city" data-title="شهر">
+    <svg class="ic"><use href="#i-map-pin"/></svg><span>شهر</span>
+  </button>
+  <button class="m-nav-btn" data-tab="output" data-title="پوستر">
+    <svg class="ic"><use href="#i-sliders"/></svg><span>پوستر</span>
+  </button>
+  <button class="m-nav-btn" data-tab="telegram" data-title="تلگرام">
+    <svg class="ic"><use href="#i-send"/></svg><span>تلگرام</span>
+  </button>
+  <button class="m-nav-btn" data-tab="schedule" data-title="زمان‌بندی و آرشیو">
+    <svg class="ic"><use href="#i-clock"/></svg><span>زمان‌بندی</span>
+  </button>
+  <button class="m-nav-btn" data-tab="preview" data-title="پیش‌نمایش">
+    <svg class="ic"><use href="#i-image"/></svg><span>پیش‌نمایش</span>
+  </button>
+</nav>
+
+<!-- Missing Dependency Modal -->
+<div class="modal-backdrop" id="npmModal" role="dialog" aria-modal="true" aria-labelledby="npmModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-icon"><svg class="ic ic-lg"><use href="#i-alert"/></svg></div>
+      <div>
+        <h3 id="npmModalTitle">پیش‌نیاز رندر نصب نشده است</h3>
+      </div>
+    </div>
+    <p id="npmModalDesc">برای ساخت تصویر پوستر، دستور زیر را در پوشهٔ پروژه اجرا کنید:</p>
+
+    <div class="cmd-row">
+      <code id="npmCmdText">npm install</code>
+      <button type="button" class="btn btn-sm btn-primary" id="copyNpmCmdBtn">
+        <svg class="ic ic-sm"><use href="#i-copy"/></svg><span>کپی</span>
+      </button>
+    </div>
+
+    <label>یا راه‌اندازی کامل:</label>
+    <div class="cmd-row">
+      <code id="setupCmdText">bash scripts/setup.sh</code>
+      <button type="button" class="btn btn-sm" id="copySetupCmdBtn">
+        <svg class="ic ic-sm"><use href="#i-copy"/></svg><span>کپی</span>
+      </button>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn" id="closeNpmModalBtn">بستن</button>
+      <button type="button" class="btn btn-accent" id="recheckDepsBtn">
+        <svg class="ic ic-sm"><use href="#i-refresh"/></svg><span>بررسی مجدد</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import {
+  buildPosterSvg,
+  fetchWeatherData,
+  formatLocalDate,
+  slugifyCity,
+} from './src/poster-engine.mjs';
+
+const $ = (id) => document.getElementById(id);
+const ic = (name, cls = 'ic-sm') => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
+
+const QUALITY_PRESETS = {
+  low: { width: 1200, height: 1600, label: 'سریع / سبک (1200×1600)' },
+  medium: { width: 2400, height: 3200, label: 'استاندارد (2400×3200)' },
+  high: { width: 3600, height: 4800, label: 'باکیفیت (3600×4800)' },
+  ultra: { width: 4800, height: 6400, label: 'فوق‌العاده (4800×6400)' },
+};
+
+const DEFAULT_CONFIG = {
+  city: {
+    name_fa: 'تهران',
+    name_en: 'Tehran',
+    slug: 'tehran',
+    region_fa: 'تهران',
+    country_fa: 'ایران',
+    latitude: 35.6892,
+    longitude: 51.389,
+    timezone: 'Asia/Tehran',
+  },
+  output: {
+    quality: 'high',
+    width: 3600,
+    save_svg: false,
+    filename_template: 'weather-{slug}-{date}.png',
+  },
+  poster: {
+    theme: 'auto',
+    calendar: 'jalali',
+    temperature_unit: 'celsius',
+    wind_unit: 'kmh',
+    show_headline: true,
+    custom_headline: '',
+    show_footer_source: true,
+  },
+  telegram: {
+    send_mode: 'document',
+    caption_template: '🌦 پوستر هوای {city} | {weekday} {day} {month} {year}\n🌡 دما: {temp_min}° تا {temp_max}° | وضعیت: {condition}',
+    disable_notification: false,
+    parse_mode: '',
+  },
+  network: {
+    timeout_seconds: 25,
+    retries: 2,
+    retry_delay_seconds: 3,
+  },
+  schedule: {
+    enabled: true,
+    time: '06:00',
+    timezone: 'Asia/Tehran',
+  },
+};
+
+const state = {
+  config: structuredClone(DEFAULT_CONFIG),
+  presets: QUALITY_PRESETS,
+  ready: false,
+  lastSvg: '',
+  lastFilename: 'weather-poster.png',
+  lastWidth: 1200,
+  svgBlobUrl: null,
+  fontCssCache: null,
+};
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function toast(msg, type = 'ok') {
+  const el = $('toast');
+  el.innerHTML = `${ic(type === 'ok' ? 'check' : 'alert')}<span>${escapeHtml(msg)}</span>`;
+  el.className = 'show ' + type;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = ''; }, 3000);
+}
+
+function formatBytes(b) {
+  if (!b) return '0 B';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(2) + ' MB';
+}
+
+function setSavePill(mode, text) {
+  const pill = $('saveStatePill');
+  if (mode === 'saving') {
+    pill.className = 'status-pill saving';
+    pill.innerHTML = `<span class="spinner"></span><span>${escapeHtml(text || 'در حال اعمال…')}</span>`;
+  } else if (mode === 'err') {
+    pill.className = 'status-pill err';
+    pill.innerHTML = `${ic('alert')}<span>${escapeHtml(text || 'خطا')}</span>`;
+  } else {
+    pill.className = 'status-pill ok';
+    pill.innerHTML = `${ic('check')}<span>${escapeHtml(text || 'دموی زنده')}</span>`;
+  }
+}
+
+/* Segmented Controls */
+const segmented = {};
+function bindSegmented(containerId, onChange) {
+  const host = $(containerId);
+  let val = '';
+  const buttons = host.querySelectorAll('button');
+  const setValue = (v, silent = true) => {
+    val = v;
+    buttons.forEach((b) => b.classList.toggle('active', b.dataset.val === v));
+    if (!silent && onChange) onChange(v);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => setValue(b.dataset.val, false)));
+  segmented[containerId] = { setValue, getValue: () => val };
+}
+
+/* Custom Dropdowns */
+const dropdowns = {};
+function createDropdown(id, options, onChange) {
+  const host = $(id);
+  let value = options[0]?.value ?? '';
+  host.innerHTML = `
+    <button type="button" class="c-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+      <span class="c-select-val"></span>
+      <svg class="ic ic-sm c-select-chevron"><use href="#i-chevron"/></svg>
+    </button>
+    <div class="c-select-menu" role="listbox"></div>
+  `;
+  const trigger = host.querySelector('.c-select-trigger');
+  const valEl = host.querySelector('.c-select-val');
+  const menu = host.querySelector('.c-select-menu');
+
+  const render = () => {
+    const active = options.find((o) => o.value === value) || options[0];
+    valEl.innerHTML = `${active.swatch ? `<span class="swatch" style="background:${active.swatch}"></span>` : ''}${escapeHtml(active.label)}`;
+    menu.innerHTML = options
+      .map(
+        (o) => `<button type="button" class="c-select-opt ${o.value === value ? 'selected' : ''}" data-val="${escapeHtml(o.value)}" role="option">
+          <span class="c-select-opt-main">${o.swatch ? `<span class="swatch" style="background:${o.swatch}"></span>` : ''}${escapeHtml(o.label)}</span>
+          ${o.value === value ? ic('check') : ''}
+        </button>`
+      )
+      .join('');
+    menu.querySelectorAll('.c-select-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextVal = btn.dataset.val;
+        const changed = nextVal !== value;
+        value = nextVal;
+        render();
+        host.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+        if (changed && onChange) onChange(value);
+      });
+    });
+  };
+
+  const setValue = (v, silent = true) => {
+    value = v;
+    render();
+    if (!silent && onChange) onChange(value);
+  };
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = !host.classList.contains('open');
+    document.querySelectorAll('.c-select.open').forEach((d) => {
+      d.classList.remove('open');
+      d.querySelector('.c-select-trigger')?.setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      host.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  render();
+  dropdowns[id] = { setValue, getValue: () => value };
+}
+
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('.c-select.open').forEach((d) => {
+    if (!d.contains(e.target)) {
+      d.classList.remove('open');
+      d.querySelector('.c-select-trigger')?.setAttribute('aria-expanded', 'false');
+    }
+  });
+  const searchWrap = document.querySelector('.search-wrap');
+  if (searchWrap && !searchWrap.contains(e.target)) {
+    $('cityResults').classList.remove('open');
+  }
+});
+
+/* Controls Setup */
+const syncLocalConfig = () => {
+  if (!state.ready) return;
+  state.config = collectPayload();
+  renderSnippets(buildSnippets(state.config));
+  setSavePill('ok', 'دموی زنده');
+};
+
+bindSegmented('segCalendar', syncLocalConfig);
+bindSegmented('segTempUnit', syncLocalConfig);
+bindSegmented('segWindUnit', syncLocalConfig);
+
+createDropdown('ddTheme', [
+  { value: 'auto', label: 'خودکار (بر اساس هوا)', swatch: 'linear-gradient(135deg,#38bdf8,#f59e0b)' },
+  { value: 'clear', label: 'آفتابی / صاف', swatch: '#0284c7' },
+  { value: 'partly', label: 'نیمه‌ابری', swatch: '#0e7490' },
+  { value: 'cloud', label: 'ابری', swatch: '#475569' },
+  { value: 'fog', label: 'مه‌آلود', swatch: '#64748b' },
+  { value: 'rain', label: 'بارانی', swatch: '#1e3a8a' },
+  { value: 'snow', label: 'برفی', swatch: '#94a3b8' },
+  { value: 'storm', label: 'توفانی', swatch: '#312e81' },
+], syncLocalConfig);
+
+createDropdown('ddSendMode', [
+  { value: 'document', label: 'فایل بدون افت کیفیت (document)' },
+  { value: 'photo', label: 'تصویر فشرده (photo)' },
+  { value: 'both', label: 'هر دو (photo + document)' },
+], syncLocalConfig);
+
+createDropdown('ddParseMode', [
+  { value: '', label: 'متن ساده' },
+  { value: 'HTML', label: 'HTML' },
+  { value: 'Markdown', label: 'Markdown' },
+], syncLocalConfig);
+
+/* Tabs */
+function switchTab(tabName, title) {
+  document.querySelectorAll('.nav-item, .m-nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === tabName);
+  });
+  if (tabName === 'preview') {
+    $('mainWorkspace').classList.add('mobile-hidden');
+    $('previewPane').classList.add('mobile-active');
+    $('pageTitle').textContent = title || 'پیش‌نمایش';
+    return;
+  }
+  $('mainWorkspace').classList.remove('mobile-hidden');
+  $('previewPane').classList.remove('mobile-active');
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+  const target = $('tab-' + tabName);
+  if (target) target.classList.add('active');
+  if (title) $('pageTitle').textContent = title;
+}
+
+document.querySelectorAll('.nav-item, .m-nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab, btn.dataset.title));
+});
+
+/* Quality Presets */
+const QUALITY_NAMES = { low: 'سبک', medium: 'متوسط', high: 'بالا', ultra: 'فوق‌العاده', custom: 'دلخواه' };
+
+function updateWidthLabel(w) {
+  $('widthDisplay').textContent = `${w}×${Math.round((Number(w) * 4) / 3)}`;
+}
+
+function renderQualityCards(activeQuality) {
+  const entries = [
+    ...Object.entries(state.presets).map(([k, v]) => ({ key: k, name: QUALITY_NAMES[k], dim: `${v.width}×${v.height}`, width: v.width })),
+    { key: 'custom', name: 'دلخواه', dim: '600–6000', width: null },
+  ];
+  $('qualityPresets').innerHTML = entries
+    .map((e) => `<div class="preset-card ${activeQuality === e.key ? 'active' : ''}" data-q="${e.key}">
+      <strong>${e.name}</strong><span class="mono">${e.dim}</span>
+    </div>`)
+    .join('');
+  $('qualityPresets').querySelectorAll('.preset-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.q;
+      state.config.output.quality = q;
+      if (q !== 'custom' && state.presets[q]) {
+        $('outputWidth').value = state.presets[q].width;
+        updateWidthLabel(state.presets[q].width);
+      }
+      renderQualityCards(q);
+      syncLocalConfig();
+    });
+  });
+}
+
+$('outputWidth').addEventListener('input', (e) => {
+  updateWidthLabel(e.target.value);
+  state.config.output.quality = 'custom';
+  renderQualityCards('custom');
+  syncLocalConfig();
+});
+
+/* Caption Preview */
+function updateCaptionPreview() {
+  const tpl = $('captionTemplate').value || '';
+  const sample = {
+    city: $('cityNameFa').value || 'تهران',
+    region: $('cityRegionFa').value || 'تهران',
+    date: '2026-12-28',
+    weekday: 'دوشنبه',
+    day: '۷',
+    month: 'دی',
+    year: '۱۴۰۵',
+    temp_min: '۸',
+    temp_max: '۱۷',
+    temp_avg: '۱۳',
+    condition: 'نیمه‌ابری',
+    precipitation: '۰',
+    humidity: '۵۴',
+    wind_max: '۱۸',
+    sunrise: '07:12',
+    sunset: '17:04',
+  };
+  $('captionPreviewBox').textContent = tpl.replace(/\{(\w+)\}/g, (m, k) => (k in sample ? sample[k] : m)) || '—';
+}
+
+$('captionTemplate').addEventListener('input', () => { updateCaptionPreview(); syncLocalConfig(); });
+$('captionVars').querySelectorAll('.chip').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const ta = $('captionTemplate');
+    const v = btn.dataset.var;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    ta.value = ta.value.slice(0, start) + v + ta.value.slice(end);
+    ta.focus();
+    updateCaptionPreview();
+    syncLocalConfig();
+  });
+});
+
+function collectPayload() {
+  return {
+    city: {
+      name_fa: $('cityNameFa').value.trim() || 'شهر',
+      name_en: state.config?.city?.name_en || $('cityNameFa').value.trim() || 'City',
+      slug: $('citySlug').value.trim() || 'city',
+      region_fa: $('cityRegionFa').value.trim(),
+      country_fa: $('cityCountryFa').value.trim(),
+      latitude: Number($('cityLat').value),
+      longitude: Number($('cityLon').value),
+      timezone: $('cityTz').value.trim() || 'Asia/Tehran',
+    },
+    output: {
+      quality: state.config.output.quality,
+      width: Number($('outputWidth').value),
+      save_svg: $('saveSvg').checked,
+      filename_template: $('filenameTemplate').value.trim() || 'weather-{slug}-{date}.png',
+    },
+    poster: {
+      theme: dropdowns.ddTheme.getValue(),
+      calendar: segmented.segCalendar.getValue(),
+      temperature_unit: segmented.segTempUnit.getValue(),
+      wind_unit: segmented.segWindUnit.getValue(),
+      show_headline: $('showHeadline').checked,
+      custom_headline: $('customHeadline').value.trim(),
+      show_footer_source: $('showFooterSource').checked,
+    },
+    telegram: {
+      send_mode: dropdowns.ddSendMode.getValue(),
+      caption_template: $('captionTemplate').value,
+      disable_notification: $('disableNotification').checked,
+      parse_mode: dropdowns.ddParseMode.getValue(),
+    },
+    network: DEFAULT_CONFIG.network,
+    schedule: {
+      enabled: true,
+      time: $('scheduleTime').value || '06:00',
+      timezone: $('scheduleTz').value.trim() || 'Asia/Tehran',
+    },
+  };
+}
+
+document.querySelectorAll('[data-autosave="text"]').forEach((el) => {
+  el.addEventListener('input', () => {
+    if (el.id === 'cityNameFa' || el.id === 'cityRegionFa') updateCaptionPreview();
+    syncLocalConfig();
+  });
+});
+document.querySelectorAll('[data-autosave="instant"]').forEach((el) => {
+  el.addEventListener('change', syncLocalConfig);
+});
+
+/* Schedule Snippets (Client-side) */
+function buildSnippets(cfg) {
+  const [hour = '06', minute = '00'] = (cfg.schedule.time || '06:00').split(':');
+  const tz = cfg.schedule.timezone || cfg.city.timezone || 'Asia/Tehran';
+  return {
+    cron: `${Number(minute)} ${Number(hour)} * * * cd '/path/to/weather-poster' && TZ='${tz}' bash scripts/run-daily.sh >> output/cron.log 2>&1`,
+    systemd_service: `[Unit]\nDescription=Daily Persian Weather Poster\nAfter=network-online.target\n\n[Service]\nType=oneshot\nWorkingDirectory=/path/to/weather-poster\nEnvironment=TZ=${tz}\nExecStart=/usr/bin/env bash /path/to/weather-poster/scripts/run-daily.sh`,
+    systemd_timer: `[Unit]\nDescription=Run Daily Weather Poster\n\n[Timer]\nOnCalendar=*-*-* ${hour}:${minute}:00 ${tz}\nPersistent=true\n\n[Install]\nWantedBy=timers.target`,
+  };
+}
+
+function renderSnippets(snippets) {
+  if (!snippets) return;
+  $('cronSnippet').textContent = snippets.cron;
+  $('systemdSnippet').textContent =
+    '# /etc/systemd/system/weather-poster.service\n' +
+    snippets.systemd_service +
+    '\n\n# /etc/systemd/system/weather-poster.timer\n' +
+    snippets.systemd_timer;
+}
+
+$('copyCronBtn').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('cronSnippet').textContent);
+  toast('کپی شد');
+});
+
+/* City Search (Direct Open-Meteo Geocoding) */
+const citySearchState = { query: '', items: [], all: [], offset: 0, hasMore: false, loading: false, abortCtrl: null };
+
+function applyCityToForm(city) {
+  state.config.city = { ...state.config.city, ...city };
+  $('cityNameFa').value = city.name_fa || '';
+  $('cityRegionFa').value = city.region_fa || '';
+  $('cityCountryFa').value = city.country_fa || '';
+  $('cityLat').value = city.latitude ?? '';
+  $('cityLon').value = city.longitude ?? '';
+  $('cityTz').value = city.timezone || 'Asia/Tehran';
+  $('citySlug').value = city.slug || 'city';
+  $('scheduleTz').value = city.timezone || 'Asia/Tehran';
+  updateCaptionPreview();
+  syncLocalConfig();
+}
+
+function renderCityDropdown() {
+  const box = $('cityResults');
+  if (citySearchState.query.length < 2) { box.classList.remove('open'); return; }
+  if (citySearchState.loading && citySearchState.items.length === 0) {
+    box.innerHTML = `<div class="search-state"><span class="spinner"></span><span>در حال جستجو…</span></div>`;
+    box.classList.add('open');
+    return;
+  }
+  if (!citySearchState.loading && citySearchState.items.length === 0) {
+    box.innerHTML = `<div class="search-state">نتیجه‌ای یافت نشد</div>`;
+    box.classList.add('open');
+    return;
+  }
+  box.innerHTML = citySearchState.items
+    .map(
+      (r, i) => `<div class="search-item" data-i="${i}">
+        <div class="search-item-title">
+          ${ic('map-pin')}
+          <div><strong>${escapeHtml(r.name_fa)}</strong> <span style="color:var(--muted-2)">${r.region_fa ? '— ' + escapeHtml(r.region_fa) : ''}${r.country_fa ? '، ' + escapeHtml(r.country_fa) : ''}</span></div>
+        </div>
+        <div class="search-item-meta mono">${escapeHtml(r.latitude)}, ${escapeHtml(r.longitude)}</div>
+      </div>`
+    )
+    .join('');
+  box.classList.add('open');
+  box.querySelectorAll('.search-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const picked = citySearchState.items[Number(item.dataset.i)];
+      applyCityToForm(picked);
+      $('citySearch').value = picked.name_fa;
+      box.classList.remove('open');
+      toast(`${picked.name_fa} انتخاب شد`);
+    });
+  });
+}
+
+async function fetchCities(query) {
+  if (query.length < 2) return;
+  if (citySearchState.abortCtrl) citySearchState.abortCtrl.abort();
+  citySearchState.abortCtrl = new AbortController();
+  citySearchState.loading = true;
+  $('citySearchSpinner').classList.add('active');
+  renderCityDropdown();
+  try {
+    const url = 'https://geocoding-api.open-meteo.com/v1/search?count=16&language=fa&format=json&name=' + encodeURIComponent(query);
+    const res = await fetch(url, { signal: citySearchState.abortCtrl.signal });
+    if (!res.ok) throw new Error('خطا در جستجو');
+    const data = await res.json();
+    citySearchState.items = (data.results || []).map((c) => ({
+      name_fa: c.name || '',
+      name_en: c.name || '',
+      slug: slugifyCity({ name_en: `${c.name || ''}-${(c.country_code || '').toLowerCase()}` }) || `city-${c.id || ''}`,
+      region_fa: c.admin1 || '',
+      country_fa: c.country || '',
+      latitude: Number(Number(c.latitude).toFixed(4)),
+      longitude: Number(Number(c.longitude).toFixed(4)),
+      timezone: c.timezone || 'Asia/Tehran',
+    }));
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    citySearchState.items = [];
+    toast('خطا در جستجوی شهر', 'err');
+  } finally {
+    citySearchState.loading = false;
+    $('citySearchSpinner').classList.remove('active');
+    renderCityDropdown();
+  }
+}
+
+let cityDebounce = null;
+$('citySearch').addEventListener('input', (e) => {
+  clearTimeout(cityDebounce);
+  const q = e.target.value.trim();
+  citySearchState.query = q;
+  if (q.length < 2) {
+    $('cityResults').classList.remove('open');
+    $('citySearchSpinner').classList.remove('active');
+    return;
+  }
+  $('citySearchSpinner').classList.add('active');
+  cityDebounce = setTimeout(() => fetchCities(q), 360);
+});
+
+/* Browser-side Font Embedding for PNG Export */
+async function getEmbeddedFontCss() {
+  if (state.fontCssCache) return state.fontCssCache;
+  const fonts = [
+    { family: 'Vazirmatn', weight: '400', url: './assets/fonts/Vazirmatn-Regular.ttf' },
+    { family: 'Vazirmatn', weight: '700', url: './assets/fonts/Vazirmatn-Bold.ttf' },
+    { family: 'Lalezar', weight: '400', url: './assets/fonts/Lalezar-Regular.ttf' },
+  ];
+  const rules = await Promise.all(
+    fonts.map(async (f) => {
+      const buf = await fetch(f.url).then((r) => r.arrayBuffer());
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return `@font-face{font-family:'${f.family}';font-weight:${f.weight};src:url(data:font/ttf;base64,${btoa(bin)}) format('truetype');}`;
+    })
+  );
+  state.fontCssCache = rules.join('\n');
+  return state.fontCssCache;
+}
+
+async function exportCurrentSvgToPng(width) {
+  if (!state.lastSvg) return;
+  const height = Math.round((width * 4) / 3);
+  const fontCss = await getEmbeddedFontCss();
+  const fullSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="${width}" height="${height}" direction="rtl"><style>${fontCss}</style>${state.lastSvg}</svg>`;
+  const blob = new Blob([fullSvg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, width, height);
+    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!pngBlob) throw new Error('PNG conversion failed');
+    const pngUrl = URL.createObjectURL(pngBlob);
+    const a = document.createElement('a');
+    a.href = pngUrl;
+    a.download = state.lastFilename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(pngUrl), 2000);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+$('downloadBtn').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const btn = $('downloadBtn');
+  btn.style.pointerEvents = 'none';
+  try {
+    toast('در حال ساخت فایل PNG…');
+    await exportCurrentSvgToPng(state.lastWidth);
+    toast('فایل PNG دانلود شد');
+  } catch {
+    toast('خطا در تبدیل PNG — از دانلود SVG استفاده کنید', 'err');
+  } finally {
+    btn.style.pointerEvents = '';
+  }
+});
+
+/* Render Live in Browser */
+async function triggerRender(preview) {
+  const cfg = collectPayload();
+  const width = preview ? 1200 : Number(cfg.output.width || 3600);
+  const height = Math.round((width * 4) / 3);
+  const date = $('renderDate').value || formatLocalDate(cfg.city.timezone || 'Asia/Tehran');
+  const btn = preview ? $('previewBtn') : $('fullRenderBtn');
+  btn.disabled = true;
+  $('posterFrame').innerHTML = `<div class="poster-empty"><span class="spinner" style="width:22px;height:22px"></span><span>در حال دریافت داده از Open-Meteo…</span></div>`;
+  const started = performance.now();
+  try {
+    const weather = await fetchWeatherData(cfg.city, date, cfg.network);
+    const { innerSvg, metadata } = buildPosterSvg(weather, cfg.poster);
+    const parsed = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" direction="rtl" preserveAspectRatio="xMidYMid meet">${innerSvg}</svg>`,
+      'image/svg+xml'
+    );
+    if (parsed.querySelector('parsererror')) throw new Error('خطا در تولید SVG');
+    const svgEl = document.importNode(parsed.documentElement, true);
+    $('posterFrame').replaceChildren(svgEl);
+
+    const elapsed = performance.now() - started;
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="${width}" height="${height}" direction="rtl">${innerSvg}</svg>`;
+    const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    if (state.svgBlobUrl) URL.revokeObjectURL(state.svgBlobUrl);
+    state.svgBlobUrl = URL.createObjectURL(svgBlob);
+
+    const slug = slugifyCity(cfg.city);
+    const baseName = (cfg.output.filename_template || 'weather-{slug}-{date}.png')
+      .replaceAll('{slug}', slug)
+      .replaceAll('{date}', date);
+    state.lastSvg = innerSvg;
+    state.lastFilename = baseName.endsWith('.png') ? baseName : `${baseName}.png`;
+    state.lastWidth = width;
+
+    $('downloadSvgBtn').href = state.svgBlobUrl;
+    $('downloadSvgBtn').download = state.lastFilename.replace(/\.png$/i, '.svg');
+    $('downloadRow').style.display = 'grid';
+
+    const w = metadata.weather;
+    $('renderMeta').style.display = 'grid';
+    $('renderMeta').innerHTML = `
+      <div class="telemetry-item">${ic('maximize')}<span class="mono ltr">${width}×${height}</span></div>
+      <div class="telemetry-item">${ic('hard-drive')}<span class="mono ltr">${formatBytes(svgBlob.size)} SVG</span></div>
+      <div class="telemetry-item">${ic('thermometer')}<span>${escapeHtml(w.temp_min)}° تا ${escapeHtml(w.temp_max)}° · ${escapeHtml(w.condition)}</span></div>
+      <div class="telemetry-item">${ic('clock')}<span class="mono ltr">${(elapsed / 1000).toFixed(1)}s</span></div>
+    `;
+    toast(preview ? 'پیش‌نمایش زنده آماده شد' : 'پوستر با کیفیت اصلی آماده دانلود است');
+  } catch (err) {
+    $('posterFrame').innerHTML = `<div class="poster-empty"><div class="poster-empty-icon">${ic('alert', 'ic-lg')}</div><span>${escapeHtml(err.message || 'خطا در دریافت داده')}</span></div>`;
+    toast(err.message || 'خطا در دریافت داده', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('previewBtn').addEventListener('click', () => triggerRender(true));
+$('fullRenderBtn').addEventListener('click', () => triggerRender(false));
+
+/* Disable server-only Telegram features cleanly in static demo mode */
+['botToken', 'chatId', 'testBotBtn', 'findChatsBtn', 'sendNowBtn'].forEach((id) => {
+  const el = $(id);
+  if (el) el.disabled = true;
+});
+$('credTokenBadge').textContent = 'دمو';
+$('credTokenBadge').style.color = 'var(--warn)';
+$('credTokenMasked').classList.remove('mono', 'ltr');
+$('credTokenMasked').textContent = 'غیرفعال در نسخه وب';
+$('credChatBadge').textContent = 'دمو';
+$('credChatBadge').style.color = 'var(--warn)';
+$('credChatVal').classList.remove('mono', 'ltr');
+$('credChatVal').textContent = 'فقط اجرای محلی';
+$('diagNodeSide').className = 'status-pill full ok';
+$('diagNodeSideText').textContent = 'آماده';
+$('diagBotSide').className = 'status-pill full warn';
+$('diagBotSideText').textContent = 'دمو';
+$('outputGallery').innerHTML = '<div class="hint">در نسخهٔ وب دمو، آرشیو سرور فعال نیست. از دکمه‌های دانلود PNG / SVG در بخش پیش‌نمایش استفاده کنید.</div>';
+$('refreshGalleryBtn').disabled = true;
+
+/* Init */
+(() => {
+  const c = state.config;
+  $('cityNameFa').value = c.city.name_fa;
+  $('cityRegionFa').value = c.city.region_fa;
+  $('cityCountryFa').value = c.city.country_fa;
+  $('cityLat').value = c.city.latitude;
+  $('cityLon').value = c.city.longitude;
+  $('cityTz').value = c.city.timezone;
+  $('citySlug').value = c.city.slug;
+
+  $('outputWidth').value = c.output.width;
+  updateWidthLabel(c.output.width);
+  renderQualityCards(c.output.quality);
+  $('filenameTemplate').value = c.output.filename_template;
+  $('saveSvg').checked = Boolean(c.output.save_svg);
+
+  dropdowns.ddTheme.setValue(c.poster.theme);
+  segmented.segCalendar.setValue(c.poster.calendar);
+  segmented.segTempUnit.setValue(c.poster.temperature_unit);
+  segmented.segWindUnit.setValue(c.poster.wind_unit);
+  $('showHeadline').checked = Boolean(c.poster.show_headline);
+  $('customHeadline').value = c.poster.custom_headline;
+  $('showFooterSource').checked = Boolean(c.poster.show_footer_source);
+
+  dropdowns.ddSendMode.setValue(c.telegram.send_mode);
+  dropdowns.ddParseMode.setValue(c.telegram.parse_mode);
+  $('disableNotification').checked = Boolean(c.telegram.disable_notification);
+  $('captionTemplate').value = c.telegram.caption_template;
+  updateCaptionPreview();
+
+  $('scheduleTime').value = c.schedule.time;
+  $('scheduleTz').value = c.schedule.timezone;
+  renderSnippets(buildSnippets(c));
+  setSavePill('ok', 'دموی زنده');
+  state.ready = true;
+
+  // Render live Tehran preview automatically on load
+  triggerRender(true);
+})();
+
+</script>
+</body>
+</html>
