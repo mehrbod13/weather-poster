@@ -1135,15 +1135,20 @@
             <div class="chips" id="captionVars">
               <button type="button" class="chip" data-var="{city}">{city}</button>
               <button type="button" class="chip" data-var="{region}">{region}</button>
+              <button type="button" class="chip" data-var="{date}">{date}</button>
               <button type="button" class="chip" data-var="{weekday}">{weekday}</button>
               <button type="button" class="chip" data-var="{day}">{day}</button>
               <button type="button" class="chip" data-var="{month}">{month}</button>
               <button type="button" class="chip" data-var="{year}">{year}</button>
               <button type="button" class="chip" data-var="{temp_min}">{temp_min}</button>
               <button type="button" class="chip" data-var="{temp_max}">{temp_max}</button>
+              <button type="button" class="chip" data-var="{temp_avg}">{temp_avg}</button>
               <button type="button" class="chip" data-var="{condition}">{condition}</button>
               <button type="button" class="chip" data-var="{precipitation}">{precipitation}</button>
               <button type="button" class="chip" data-var="{humidity}">{humidity}</button>
+              <button type="button" class="chip" data-var="{wind_max}">{wind_max}</button>
+              <button type="button" class="chip" data-var="{sunrise}">{sunrise}</button>
+              <button type="button" class="chip" data-var="{sunset}">{sunset}</button>
             </div>
             <div class="caption-preview" id="captionPreviewBox"></div>
           </div>
@@ -1303,9 +1308,23 @@ const state = {
   ready: false,
 };
 
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function safeOutputUrl(url) {
+  const s = String(url ?? '');
+  return s.startsWith('/api/output/') ? s : '';
+}
+
 function toast(msg, type = 'ok') {
   const el = $('toast');
-  el.innerHTML = `${ic(type === 'ok' ? 'check' : 'alert')}<span>${msg}</span>`;
+  el.innerHTML = `${ic(type === 'ok' ? 'check' : 'alert')}<span>${escapeHtml(msg)}</span>`;
   el.className = 'show ' + type;
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { el.className = ''; }, 3000);
@@ -1322,13 +1341,13 @@ function setSavePill(mode, text) {
   const pill = $('saveStatePill');
   if (mode === 'saving') {
     pill.className = 'status-pill saving';
-    pill.innerHTML = `<span class="spinner"></span><span>${text || 'در حال ذخیره…'}</span>`;
+    pill.innerHTML = `<span class="spinner"></span><span>${escapeHtml(text || 'در حال ذخیره…')}</span>`;
   } else if (mode === 'err') {
     pill.className = 'status-pill err';
-    pill.innerHTML = `${ic('alert')}<span>${text || 'خطا در ذخیره'}</span>`;
+    pill.innerHTML = `${ic('alert')}<span>${escapeHtml(text || 'خطا در ذخیره')}</span>`;
   } else {
     pill.className = 'status-pill ok';
-    pill.innerHTML = `${ic('check')}<span>${text || 'ذخیره شد'}</span>`;
+    pill.innerHTML = `${ic('check')}<span>${escapeHtml(text || 'ذخیره شد')}</span>`;
   }
 }
 
@@ -1627,6 +1646,7 @@ function updateCaptionPreview() {
   const sample = {
     city: $('cityNameFa').value || 'تهران',
     region: $('cityRegionFa').value || 'تهران',
+    date: '2026-12-28',
     weekday: 'دوشنبه',
     day: '۷',
     month: 'دی',
@@ -1638,6 +1658,8 @@ function updateCaptionPreview() {
     precipitation: '۰',
     humidity: '۵۴',
     wind_max: '۱۸',
+    sunrise: '07:12',
+    sunset: '17:04',
   };
   $('captionPreviewBox').textContent = tpl.replace(/\{(\w+)\}/g, (m, k) => (k in sample ? sample[k] : m)) || '—';
 }
@@ -1666,7 +1688,7 @@ function collectPayload() {
     config: {
       city: {
         name_fa: $('cityNameFa').value.trim() || 'شهر',
-        name_en: $('cityNameFa').value.trim() || 'City',
+        name_en: state.config?.city?.name_en || $('cityNameFa').value.trim() || 'City',
         slug: $('citySlug').value.trim() || 'city',
         region_fa: $('cityRegionFa').value.trim(),
         country_fa: $('cityCountryFa').value.trim(),
@@ -1697,7 +1719,7 @@ function collectPayload() {
       },
       network: state.config.network || { timeout_seconds: 30, retries: 3, retry_delay_seconds: 10 },
       schedule: {
-        enabled: true,
+        enabled: state.config?.schedule?.enabled ?? true,
         time: $('scheduleTime').value || '06:00',
         timezone: $('scheduleTz').value.trim() || 'Asia/Tehran',
       },
@@ -1803,9 +1825,9 @@ function renderCityDropdown() {
       (r, i) => `<div class="search-item" data-i="${i}">
         <div class="search-item-title">
           ${ic('map-pin')}
-          <div><strong>${r.name_fa}</strong> <span style="color:var(--muted-2)">${r.region_fa ? '— ' + r.region_fa : ''}${r.country_fa ? '، ' + r.country_fa : ''}</span></div>
+          <div><strong>${escapeHtml(r.name_fa)}</strong> <span style="color:var(--muted-2)">${r.region_fa ? '— ' + escapeHtml(r.region_fa) : ''}${r.country_fa ? '، ' + escapeHtml(r.country_fa) : ''}</span></div>
         </div>
-        <div class="search-item-meta mono">${r.latitude}, ${r.longitude}</div>
+        <div class="search-item-meta mono">${escapeHtml(r.latitude)}, ${escapeHtml(r.longitude)}</div>
       </div>`
     )
     .join('');
@@ -1930,11 +1952,11 @@ $('findChatsBtn').addEventListener('click', async () => {
           <div class="list-item-info">
             <div class="list-avatar">${ic(iconName)}</div>
             <div>
-              <strong>${c.title}</strong>
-              <small><span class="type-tag">${c.type_fa || c.type}</span><span class="mono ltr">${sub}</span></small>
+              <strong>${escapeHtml(c.title)}</strong>
+              <small><span class="type-tag">${escapeHtml(c.type_fa || c.type)}</span><span class="mono ltr">${escapeHtml(sub)}</span></small>
             </div>
           </div>
-          <button type="button" class="btn btn-sm" data-cid="${c.id}">انتخاب</button>
+          <button type="button" class="btn btn-sm" data-cid="${escapeHtml(c.id)}">انتخاب</button>
         </div>`;
       })
       .join('');
@@ -1972,20 +1994,25 @@ async function triggerRender(preview) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'خطا در ساخت پوستر');
     const r = data.render;
-    $('posterFrame').innerHTML = `<img src="${data.image_url}?t=${Date.now()}" alt="پوستر هواشناسی">`;
+    const imgUrl = safeOutputUrl(data.image_url);
+    $('posterFrame').innerHTML = imgUrl
+      ? `<img src="${escapeHtml(imgUrl)}?t=${Date.now()}" alt="پوستر هواشناسی">`
+      : `<div class="poster-empty"><span>آدرس تصویر نامعتبر است</span></div>`;
     $('renderMeta').style.display = 'grid';
     $('renderMeta').innerHTML = `
-      <div class="telemetry-item">${ic('maximize')}<span class="mono ltr">${r.width}×${r.height}</span></div>
-      <div class="telemetry-item">${ic('hard-drive')}<span class="mono ltr">${formatBytes(r.bytes)}</span></div>
-      <div class="telemetry-item">${ic('thermometer')}<span>${r.weather.temp_min}° تا ${r.weather.temp_max}° · ${r.weather.condition}</span></div>
-      <div class="telemetry-item">${ic('clock')}<span class="mono ltr">${(r.render_ms / 1000).toFixed(1)}s</span></div>
+      <div class="telemetry-item">${ic('maximize')}<span class="mono ltr">${escapeHtml(r.width)}×${escapeHtml(r.height)}</span></div>
+      <div class="telemetry-item">${ic('hard-drive')}<span class="mono ltr">${escapeHtml(formatBytes(r.bytes))}</span></div>
+      <div class="telemetry-item">${ic('thermometer')}<span>${escapeHtml(r.weather.temp_min)}° تا ${escapeHtml(r.weather.temp_max)}° · ${escapeHtml(r.weather.condition)}</span></div>
+      <div class="telemetry-item">${ic('clock')}<span class="mono ltr">${escapeHtml((r.render_ms / 1000).toFixed(1))}s</span></div>
     `;
-    $('downloadBtn').href = data.image_url;
-    $('downloadBtn').download = r.filename;
-    $('downloadBtn').style.display = 'inline-flex';
+    if (imgUrl) {
+      $('downloadBtn').href = imgUrl;
+      $('downloadBtn').download = r.filename;
+      $('downloadBtn').style.display = 'inline-flex';
+    }
     toast(preview ? 'پیش‌نمایش آماده شد' : 'پوستر ساخته شد');
   } catch (err) {
-    $('posterFrame').innerHTML = `<div class="poster-empty"><div class="poster-empty-icon">${ic('alert', 'ic-lg')}</div><span>${err.message}</span></div>`;
+    $('posterFrame').innerHTML = `<div class="poster-empty"><div class="poster-empty-icon">${ic('alert', 'ic-lg')}</div><span>${escapeHtml(err.message)}</span></div>`;
     toast(err.message, 'err');
   } finally {
     btn.disabled = false;
@@ -2012,7 +2039,10 @@ $('sendNowBtn').addEventListener('click', async () => {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'ارسال ناموفق بود');
-    $('posterFrame').innerHTML = `<img src="${data.image_url}?t=${Date.now()}" alt="پوستر هواشناسی">`;
+    const sendImgUrl = safeOutputUrl(data.image_url);
+    if (sendImgUrl) {
+      $('posterFrame').innerHTML = `<img src="${escapeHtml(sendImgUrl)}?t=${Date.now()}" alt="پوستر هواشناسی">`;
+    }
     toast('پوستر ارسال شد');
   } catch (err) {
     toast(err.message, 'err');
@@ -2042,26 +2072,39 @@ async function loadGallery() {
       return;
     }
     wrap.innerHTML = data.files
-      .map(
-        (f) => `<div class="list-item">
+      .map((f) => {
+        const fileUrl = safeOutputUrl(f.url);
+        return `<div class="list-item">
           <div class="list-item-info">
             <div class="list-avatar">${ic('image')}</div>
             <div>
-              <strong class="mono">${f.filename}</strong>
-              <small><span class="mono ltr">${formatBytes(f.bytes)}</span> · ${new Date(f.modified).toLocaleString('fa-IR')}</small>
+              <strong class="mono">${escapeHtml(f.filename)}</strong>
+              <small><span class="mono ltr">${escapeHtml(formatBytes(f.bytes))}</span> · ${escapeHtml(new Date(f.modified).toLocaleString('fa-IR'))}</small>
             </div>
           </div>
           <div style="display:flex;gap:6px">
-            <a class="btn btn-sm" href="${f.url}" target="_blank">${ic('eye')}<span>مشاهده</span></a>
-            <button type="button" class="btn btn-sm btn-danger" data-del="${f.filename}">${ic('trash')}</button>
+            ${fileUrl ? `<a class="btn btn-sm" href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer">${ic('eye')}<span>مشاهده</span></a>` : ''}
+            <button type="button" class="btn btn-sm btn-danger" data-del="${escapeHtml(f.filename)}">${ic('trash')}</button>
           </div>
-        </div>`
-      )
+        </div>`;
+      })
       .join('');
     wrap.querySelectorAll('button[data-del]').forEach((b) => {
       b.addEventListener('click', async () => {
-        const resDel = await fetch('/api/output/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
-        if (resDel.ok) { toast('فایل حذف شد'); loadGallery(); }
+        const name = b.dataset.del;
+        if (!window.confirm(`آیا از حذف فایل «${name}» مطمئن هستید؟`)) return;
+        try {
+          const resDel = await fetch('/api/output/' + encodeURIComponent(name), { method: 'DELETE' });
+          if (resDel.ok) {
+            toast('فایل حذف شد');
+            loadGallery();
+          } else {
+            const errData = await resDel.json().catch(() => ({}));
+            toast(errData.detail || 'حذف فایل ناموفق بود', 'err');
+          }
+        } catch {
+          toast('خطا در ارتباط با سرور برای حذف فایل', 'err');
+        }
       });
     });
   } catch {

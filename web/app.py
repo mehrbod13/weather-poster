@@ -3,20 +3,25 @@
 
 from __future__ import annotations
 
+import hmac
 import json
+import logging
+import os
 import pathlib
 import shutil
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -39,14 +44,54 @@ from src.runner import render_and_send, render_poster  # noqa: E402
 from src.telegram import call as tg_call  # noqa: E402
 from src.telegram import discover_chats  # noqa: E402
 
+logger = logging.getLogger(__name__)
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_configured_host = os.environ.get("WEB_HOST", "127.0.0.1").strip()
+_allowed_hosts = ["127.0.0.1", "localhost", "::1", "testserver"]
+if _configured_host and _configured_host not in ("0.0.0.0", "::") and _configured_host not in _allowed_hosts:
+    _allowed_hosts.append(_configured_host)
+elif _configured_host in ("0.0.0.0", "::"):
+    _allowed_hosts = ["*"]
+
 app = FastAPI(title="Weather Poster Dashboard", version="2.2.0")
+if _allowed_hosts != ["*"]:
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_allowed_hosts)
+
+
+@app.middleware("http")
+async def security_and_csrf_middleware(request: Request, call_next):
+    dashboard_token = os.environ.get("DASHBOARD_TOKEN", "").strip()
+    if dashboard_token and request.url.path.startswith("/api/"):
+        auth_header = request.headers.get("authorization", "")
+        expected = f"Bearer {dashboard_token}"
+        if not hmac.compare_digest(auth_header, expected):
+            return JSONResponse({"detail": "احراز هویت لازم است"}, status_code=401)
+
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        sec_fetch = request.headers.get("sec-fetch-site", "").lower()
+        if sec_fetch == "cross-site":
+            return JSONResponse({"detail": "درخواست cross-site مجاز نیست"}, status_code=403)
+        origin = request.headers.get("origin")
+        if origin:
+            origin_host = (urllib.parse.urlparse(origin).hostname or "").lower()
+            raw_host = request.headers.get("host", "")
+            req_host = (urllib.parse.urlparse(f"http://{raw_host}").hostname or "").lower()
+            allowed_origins = _LOOPBACK_HOSTS | ({req_host} if req_host else set())
+            if origin_host not in allowed_origins:
+                return JSONResponse({"detail": "مبدأ درخواست (Origin) مجاز نیست"}, status_code=403)
+
+    return await call_next(request)
+
 
 FONTS_DIR = ROOT_DIR / "assets" / "fonts"
 if FONTS_DIR.exists():
     app.mount("/assets/fonts", StaticFiles(directory=str(FONTS_DIR)), name="fonts")
 
 _CITY_CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+_CITY_CACHE_LOCK = threading.Lock()
 _CITY_CACHE_TTL = 300.0
+_ALLOWED_OUTPUT_EXTS = {".png", ".svg"}
 
 
 def mask_token(token: str) -> str:
@@ -73,37 +118,76 @@ class TokenPayload(BaseModel):
     bot_token: str = ""
 
 
+def _validate_calendar_date(value: str | None) -> str | None:
+    if value is None or value == "":
+        return value
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError("Invalid calendar date (expected YYYY-MM-DD)") from exc
+    return value
+
+
 class RenderPayload(BaseModel):
     date: str | None = Field(default=None, pattern=r"^$|^\d{4}-\d{2}-\d{2}$")
     preview: bool = True
     phrase: int = Field(default=0, ge=0, le=50)
 
+    @field_validator("date")
+    @classmethod
+    def check_date(cls, v: str | None) -> str | None:
+        return _validate_calendar_date(v)
+
 
 class SendPayload(BaseModel):
     date: str | None = Field(default=None, pattern=r"^$|^\d{4}-\d{2}-\d{2}$")
 
+    @field_validator("date")
+    @classmethod
+    def check_date(cls, v: str | None) -> str | None:
+        return _validate_calendar_date(v)
+
 
 def _safe_output_file(filename: str) -> pathlib.Path:
-    if not filename or "/" in filename or "\\" in filename or ".." in filename:
+    if (
+        not filename
+        or filename.startswith(".")
+        or "/" in filename
+        or "\\" in filename
+        or ".." in filename
+        or "\x00" in filename
+    ):
         raise HTTPException(400, "نام فایل نامعتبر است")
-    target = (OUTPUT_DIR / filename).resolve()
+    candidate = OUTPUT_DIR / filename
+    if candidate.suffix.lower() not in _ALLOWED_OUTPUT_EXTS:
+        raise HTTPException(400, "پسوند فایل مجاز نیست")
+    if candidate.is_symlink():
+        raise HTTPException(400, "دسترسی به symlink مجاز نیست")
+    target = candidate.resolve()
     if target.parent != OUTPUT_DIR.resolve():
         raise HTTPException(400, "مسیر فایل مجاز نیست")
     return target
 
 
 def _resolve_token(explicit: str = "") -> str:
-    if explicit.strip():
-        return explicit.strip()
-    return read_env().get("TELEGRAM_BOT_TOKEN", "").strip()
+    candidate = explicit.strip()
+    if candidate:
+        if not BOT_TOKEN_RE.fullmatch(candidate):
+            raise HTTPException(422, "فرمت توکن ربات تلگرام معتبر نیست (مثال: 123456789:AA...)")
+        return candidate
+    saved = read_env().get("TELEGRAM_BOT_TOKEN", "").strip()
+    if saved and not BOT_TOKEN_RE.fullmatch(saved):
+        raise HTTPException(422, "توکن ذخیره‌شده در .env فرمت معتبری ندارد")
+    return saved
 
 
 def _diagnostics() -> dict[str, Any]:
+    is_loopback = _configured_host in _LOOPBACK_HOSTS
     return {
         "node_installed": shutil.which("node") is not None,
         "resvg_installed": (ROOT_DIR / "node_modules" / "@resvg" / "resvg-js").exists(),
         "venv_active": sys.prefix != sys.base_prefix,
-        "project_dir": str(ROOT_DIR),
+        "project_dir": str(ROOT_DIR) if is_loopback else ROOT_DIR.name,
     }
 
 
@@ -142,6 +226,8 @@ def update_config(payload: SaveConfigPayload) -> dict[str, Any]:
             "TELEGRAM_CHAT_ID": payload.chat_id.strip(),
         }
     )
+    os.environ["TELEGRAM_BOT_TOKEN"] = token
+    os.environ["TELEGRAM_CHAT_ID"] = payload.chat_id.strip()
     return {
         "ok": True,
         "config": saved.model_dump(),
@@ -154,7 +240,7 @@ def update_config(payload: SaveConfigPayload) -> dict[str, Any]:
 
 @app.get("/api/cities")
 def search_cities(
-    q: str,
+    q: str = Query(..., min_length=1, max_length=100),
     offset: int = Query(default=0, ge=0, le=100),
     limit: int = Query(default=8, ge=1, le=25),
 ) -> dict[str, Any]:
@@ -164,10 +250,11 @@ def search_cities(
 
     cache_key = query.lower()
     now = time.monotonic()
-    cached = _CITY_CACHE.get(cache_key)
-    if cached and (now - cached[0]) < _CITY_CACHE_TTL:
-        all_results = cached[1]
-    else:
+    with _CITY_CACHE_LOCK:
+        cached = _CITY_CACHE.get(cache_key)
+        all_results = cached[1] if (cached and (now - cached[0]) < _CITY_CACHE_TTL) else None
+
+    if all_results is None:
         url_fa = (
             "https://geocoding-api.open-meteo.com/v1/search?count=40&language=fa&format=json&name="
             + urllib.parse.quote(query)
@@ -180,6 +267,11 @@ def search_cities(
 
         all_results = []
         for c in data.get("results") or []:
+            try:
+                lat = round(float(c["latitude"]), 4)
+                lon = round(float(c["longitude"]), 4)
+            except (KeyError, TypeError, ValueError):
+                continue
             name_fa = c.get("name", "")
             country_code = (c.get("country_code") or "").lower()
             raw_slug = slugify(f"{c.get('name', '')}-{country_code}" if country_code else c.get("name", ""))
@@ -192,14 +284,15 @@ def search_cities(
                     "slug": raw_slug,
                     "region_fa": c.get("admin1", ""),
                     "country_fa": c.get("country", ""),
-                    "latitude": round(float(c["latitude"]), 4),
-                    "longitude": round(float(c["longitude"]), 4),
+                    "latitude": lat,
+                    "longitude": lon,
                     "timezone": c.get("timezone", "Asia/Tehran"),
                 }
             )
-        if len(_CITY_CACHE) > 64:
-            _CITY_CACHE.clear()
-        _CITY_CACHE[cache_key] = (now, all_results)
+        with _CITY_CACHE_LOCK:
+            if len(_CITY_CACHE) > 64:
+                _CITY_CACHE.clear()
+            _CITY_CACHE[cache_key] = (now, all_results)
 
     page = all_results[offset : offset + limit]
     next_offset = offset + len(page)
@@ -251,8 +344,9 @@ def api_render(payload: RenderPayload) -> dict[str, Any]:
             width=width,
             phrase=payload.phrase,
         )
-    except Exception as exc:
-        raise HTTPException(500, str(exc))
+    except Exception:
+        logger.exception("Render failed")
+        raise HTTPException(500, "رندر پوستر ناموفق بود. تنظیمات و دسترسی به سرویس Open-Meteo را بررسی کنید.")
 
     caption_preview = format_caption(cfg.telegram.caption_template, res, cfg)
     filename = res["filename"]
@@ -269,9 +363,10 @@ def api_render(payload: RenderPayload) -> dict[str, Any]:
 @app.post("/api/send")
 def api_send(payload: SendPayload) -> dict[str, Any]:
     try:
-        res = render_and_send(date=payload.date or None, send=True)
-    except Exception as exc:
-        raise HTTPException(500, str(exc))
+        res = render_and_send(date=payload.date or None, send=True, override_env=True)
+    except Exception:
+        logger.exception("Render and send failed")
+        raise HTTPException(500, "تولید یا ارسال پوستر به تلگرام ناموفق بود. تنظیمات ربات و شبکه را بررسی کنید.")
     filename = res["render"]["filename"]
     return {
         "ok": True,
@@ -286,7 +381,7 @@ def list_outputs() -> dict[str, Any]:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     items = []
     for p in OUTPUT_DIR.iterdir():
-        if p.is_file() and p.suffix.lower() in {".png", ".svg"}:
+        if not p.is_symlink() and p.is_file() and p.suffix.lower() in _ALLOWED_OUTPUT_EXTS:
             st = p.stat()
             items.append(
                 {
@@ -306,13 +401,24 @@ def get_output_file(filename: str):
     target = _safe_output_file(filename)
     if not target.exists() or not target.is_file():
         raise HTTPException(404, "فایل مورد نظر یافت نشد")
-    return FileResponse(target)
+    if target.suffix.lower() == ".svg":
+        safe_name = target.name.replace('"', "").replace("\r", "").replace("\n", "")
+        return FileResponse(
+            target,
+            media_type="image/svg+xml",
+            headers={
+                "Content-Security-Policy": "sandbox",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Disposition": f'attachment; filename="{safe_name}"',
+            },
+        )
+    return FileResponse(target, headers={"X-Content-Type-Options": "nosniff"})
 
 
 @app.delete("/api/output/{filename}")
 def delete_output_file(filename: str) -> dict[str, Any]:
     target = _safe_output_file(filename)
-    if not target.exists():
+    if not target.exists() or not target.is_file():
         raise HTTPException(404, "فایل مورد نظر یافت نشد")
     target.unlink()
     return {"ok": True, "deleted": filename}

@@ -7,10 +7,13 @@ Never pass the token as a CLI argument or print it to logs.
 
 from __future__ import annotations
 
+import http.client
 import json
 import mimetypes
 import os
 import pathlib
+import re
+import ssl
 import sys
 import urllib.error
 import urllib.request
@@ -18,6 +21,25 @@ import uuid
 from typing import Any
 
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from src.config_manager import BOT_TOKEN_RE, load_env_into_os  # noqa: E402
+
+_METHOD_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]+$")
+
+
+def _scrub_token(text: str, token: str) -> str:
+    if not text:
+        return ""
+    if token:
+        text = text.replace(token, "[REDACTED]")
+    return text
+
+
+def _escape_multipart_name(name: str) -> str:
+    cleaned = name.replace("\r", "").replace("\n", "").replace("\0", "")
+    return cleaned.replace("\\", "\\\\").replace('"', '\\"')
 
 CHAT_TYPE_LABELS = {
     "private": "چت شخصی",
@@ -27,21 +49,6 @@ CHAT_TYPE_LABELS = {
 }
 
 
-def _load_dotenv_fallback() -> None:
-    env_file = ROOT_DIR / ".env"
-    if not env_file.exists():
-        return
-    for line in env_file.read_text(encoding="utf-8").splitlines():
-        s = line.strip()
-        if not s or s.startswith("#") or "=" not in s:
-            continue
-        k, v = s.split("=", 1)
-        k = k.strip()
-        v = v.strip().strip('"').strip("'")
-        if k and not os.environ.get(k):
-            os.environ[k] = v
-
-
 def call(
     method: str,
     *,
@@ -49,13 +56,21 @@ def call(
     fields: dict[str, Any] | None = None,
     photo: str | pathlib.Path | None = None,
     document: str | pathlib.Path | None = None,
+    file_bytes: bytes | None = None,
     timeout: int = 60,
 ) -> dict[str, Any]:
+    if not _METHOD_RE.fullmatch(method or ""):
+        return {"ok": False, "error_code": 400, "description": "Invalid Telegram API method name"}
+
     if token is None:
-        _load_dotenv_fallback()
+        load_env_into_os()
         token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    else:
+        token = token.strip()
     if not token:
-        return {"ok": False, "error_code": 401, "description": "TELEGRAM_BOT_TOKEN تنظیم نشده است"}
+        return {"ok": False, "error_code": 401, "description": "TELEGRAM_BOT_TOKEN is not configured"}
+    if not BOT_TOKEN_RE.fullmatch(token):
+        return {"ok": False, "error_code": 400, "description": "Invalid Telegram bot token format"}
 
     url = f"https://api.telegram.org/bot{token}/{method}"
     data: bytes | None = None
@@ -65,8 +80,10 @@ def call(
 
     if upload is not None:
         p = pathlib.Path(upload)
-        if not p.exists():
-            return {"ok": False, "error_code": 404, "description": f"فایل پیدا نشد: {p}"}
+        if file_bytes is None and not p.is_file():
+            return {"ok": False, "error_code": 404, "description": f"File not found: {p.name}"}
+        payload_bytes = file_bytes if file_bytes is not None else p.read_bytes()
+        safe_name = _escape_multipart_name(p.name)
         boundary = uuid.uuid4().hex
         body = bytearray()
         for k, v in (fields or {}).items():
@@ -74,17 +91,17 @@ def call(
                 continue
             val = "true" if v is True else "false" if v is False else str(v)
             body.extend(
-                f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{val}\r\n'.encode("utf-8")
+                f'--{boundary}\r\nContent-Disposition: form-data; name="{_escape_multipart_name(str(k))}"\r\n\r\n{val}\r\n'.encode("utf-8")
             )
         ctype = mimetypes.guess_type(p.name)[0] or "image/png"
         body.extend(
             (
                 f'--{boundary}\r\nContent-Disposition: form-data; '
-                f'name="{upload_field}"; filename="{p.name}"\r\n'
+                f'name="{upload_field}"; filename="{safe_name}"\r\n'
                 f"Content-Type: {ctype}\r\n\r\n"
             ).encode("utf-8")
         )
-        body.extend(p.read_bytes())
+        body.extend(payload_bytes)
         body.extend(f"\r\n--{boundary}--\r\n".encode("utf-8"))
         data = bytes(body)
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
@@ -96,16 +113,25 @@ def call(
     req = urllib.request.Request(url, data=data, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+            res = json.loads(r.read().decode("utf-8"))
+            if isinstance(res, dict) and isinstance(res.get("description"), str):
+                res["description"] = _scrub_token(res["description"], token)
+            return res
     except urllib.error.HTTPError as e:
         try:
-            return json.loads(e.read().decode("utf-8"))
+            res = json.loads(e.read().decode("utf-8"))
+            if isinstance(res, dict) and isinstance(res.get("description"), str):
+                res["description"] = _scrub_token(res["description"], token)
+            return res
         except Exception:
-            return {"ok": False, "error_code": e.code, "description": f"خطای HTTP {e.code}"}
+            return {"ok": False, "error_code": e.code, "description": f"Telegram HTTP error {e.code}"}
     except urllib.error.URLError as e:
-        return {"ok": False, "error_code": 503, "description": f"خطای اتصال به تلگرام: {e.reason}"}
+        reason = _scrub_token(str(e.reason), token)
+        return {"ok": False, "error_code": 503, "description": f"Telegram connection error: {reason}"}
     except TimeoutError:
-        return {"ok": False, "error_code": 504, "description": "مهلت اتصال به تلگرام به پایان رسید"}
+        return {"ok": False, "error_code": 504, "description": "Telegram request timed out"}
+    except (http.client.HTTPException, ssl.SSLError, UnicodeDecodeError, ValueError, OSError):
+        return {"ok": False, "error_code": 502, "description": "Network error or invalid response from Telegram"}
 
 
 def _format_chat_record(c: dict[str, Any], update_id: int = 0) -> dict[str, Any] | None:
@@ -179,7 +205,11 @@ def chats_from_updates(updates: dict[str, Any] | list[dict[str, Any]]) -> list[d
 
 
 def discover_chats(token: str | None = None, timeout: int = 15) -> dict[str, Any]:
-    """Fetch recent updates across all chat types (including private chats) without missing newer pages."""
+    """Fetch recent updates across all chat types.
+
+    Note: when more than 100 updates are queued on Telegram's servers, paging
+    with ``offset`` permanently acknowledges earlier updates for this bot.
+    """
     allowed = [
         "message",
         "edited_message",
@@ -189,6 +219,9 @@ def discover_chats(token: str | None = None, timeout: int = 15) -> dict[str, Any
         "chat_member",
         "callback_query",
         "chat_join_request",
+        "business_message",
+        "edited_business_message",
+        "message_reaction",
     ]
     all_updates: list[dict[str, Any]] = []
     offset: int | None = None
@@ -199,9 +232,9 @@ def discover_chats(token: str | None = None, timeout: int = 15) -> dict[str, Any
             fields["offset"] = offset
         res = call("getUpdates", token=token, fields=fields, timeout=timeout)
         if not res.get("ok"):
-            desc = res.get("description") or "دریافت لیست چت‌ها ناموفق بود"
+            desc = res.get("description") or "Failed to fetch chats from Telegram"
             if res.get("error_code") == 409 or "webhook" in desc.lower():
-                desc = "برای این ربات Webhook فعال است و getUpdates کار نمی‌کند. ابتدا Webhook را غیرفعال کنید."
+                desc = "Webhook is active for this bot; disable the webhook before calling getUpdates."
             return {"ok": False, "error_code": res.get("error_code", 400), "description": desc, "chats": []}
 
         batch = res.get("result") or []
@@ -242,9 +275,13 @@ def send_poster(
     if send_mode == "photo":
         return call("sendPhoto", token=token, fields=fields, photo=png_path)
     if send_mode == "both":
-        r_photo = call("sendPhoto", token=token, fields=fields, photo=png_path)
+        p = pathlib.Path(png_path)
+        if not p.is_file():
+            return {"ok": False, "error_code": 404, "description": f"File not found: {p.name}"}
+        img_bytes = p.read_bytes()
+        r_photo = call("sendPhoto", token=token, fields=fields, photo=p, file_bytes=img_bytes)
         doc_fields = {"chat_id": chat_id, "disable_notification": disable_notification}
-        r_doc = call("sendDocument", token=token, fields=doc_fields, document=png_path)
+        r_doc = call("sendDocument", token=token, fields=doc_fields, document=p, file_bytes=img_bytes)
         return {
             "ok": bool(r_photo.get("ok") and r_doc.get("ok")),
             "photo": r_photo,
@@ -262,7 +299,9 @@ def _extract_flags(args: list[str]) -> tuple[list[str], bool, str]:
     while i < len(args):
         if args[i] == "--silent":
             silent = True
-        elif args[i] == "--parse-mode" and i + 1 < len(args):
+        elif args[i] == "--parse-mode":
+            if i + 1 >= len(args):
+                raise ValueError("--parse-mode requires a value")
             parse_mode = args[i + 1]
             i += 1
         else:
@@ -276,7 +315,11 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     cmd = argv[0]
-    pos, silent, parse_mode = _extract_flags(argv[1:])
+    try:
+        pos, silent, parse_mode = _extract_flags(argv[1:])
+    except ValueError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
 
     if cmd == "get-me":
         res = call("getMe")

@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Dev-only local preview page. Serve the repository root over HTTP (e.g. npx serve). -->
 <title>پیش‌نمایش زنده پوستر هواشناسی</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;500;800&display=swap">
 <style>
+  @font-face { font-family: 'Vazirmatn'; src: url('../assets/fonts/Vazirmatn-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Vazirmatn'; src: url('../assets/fonts/Vazirmatn-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Lalezar'; src: url('../assets/fonts/Lalezar-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
   html, body { margin: 0; height: 100%; background: #04131a; overflow: hidden; font-family: Vazirmatn, Tahoma, sans-serif; color: #e2f1f5; }
   #poster { display: block; width: 100vw; height: 100vh; }
   #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; }
@@ -41,7 +44,16 @@ const posterCfg = {
   try {
     const data = await fetchWeatherData(city, date, { timeout_seconds: 20, retries: 2, retry_delay_seconds: 3 });
     const { innerSvg } = buildPosterSvg(data, posterCfg);
-    document.getElementById('poster').innerHTML = innerSvg;
+    const parsed = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg">${innerSvg}</svg>`,
+      'image/svg+xml'
+    );
+    if (parsed.querySelector('parsererror')) {
+      throw new Error('Failed to parse generated SVG');
+    }
+    const posterEl = document.getElementById('poster');
+    const nodes = Array.from(parsed.documentElement.childNodes).map((n) => document.importNode(n, true));
+    posterEl.replaceChildren(...nodes);
     statusEl.remove();
     document.title = `پوستر هوای ${city.name_fa} (${date})`;
   } catch (err) {

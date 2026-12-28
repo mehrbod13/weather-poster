@@ -1,6 +1,6 @@
 /**
  * Core Persian (RTL) Weather Infographic Poster Engine.
- * Pure ES module: no DOM dependencies, no hardcoded city or timezone.
+ * Pure ES module: no DOM dependencies; Tehran is used only as the default fallback when no city/timezone is supplied.
  */
 
 export const QUALITY_PRESETS = Object.freeze({
@@ -142,14 +142,14 @@ export const LINES = Object.freeze({
   ],
 });
 
-const ok = (v) => v !== null && v !== undefined && Number.isFinite(+v);
+const ok = (v) => v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && !Array.isArray(v) && Number.isFinite(+v);
 export const fa = (v) =>
   String(v)
     .replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
     .replace('.', '٫');
 const num = (v, d = 0) => (ok(v) ? '\u200E' + fa(Number((+v).toFixed(d))) : '—');
-const esc = (s) =>
-  String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const hm = (h) => {
   const m = ((Math.round(h * 60) % 1440) + 1440) % 1440;
@@ -264,13 +264,18 @@ function parseIsoHour(isoStr) {
 
 export function formatCalendarParts(dateObj, timezone = 'Asia/Tehran', calendar = 'jalali') {
   const locale = calendar === 'gregorian' ? 'fa-IR-u-ca-gregory' : 'fa-IR-u-ca-persian';
-  const parts = new Intl.DateTimeFormat(locale, {
-    timeZone: timezone,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).formatToParts(dateObj);
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat(locale, {
+      timeZone: timezone,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).formatToParts(dateObj);
+  } catch {
+    throw new Error(`Invalid timezone: ${timezone}`);
+  }
   return Object.fromEntries(parts.map((p) => [p.type, p.value]));
 }
 
@@ -309,9 +314,12 @@ function windUnitLabels(unit = 'kmh') {
  * Fetch real hourly + daily sunrise/sunset weather data from Open-Meteo.
  */
 export async function fetchWeatherData(city, date, networkCfg = {}) {
-  const timeoutMs = Math.max(5, Number(networkCfg.timeout_seconds || 30)) * 1000;
-  const retries = Math.max(1, Number(networkCfg.retries || 3));
-  const retryDelayMs = Math.max(1, Number(networkCfg.retry_delay_seconds || 10)) * 1000;
+  const rawTimeout = Number(networkCfg.timeout_seconds);
+  const rawRetries = Number(networkCfg.retries);
+  const rawDelay = Number(networkCfg.retry_delay_seconds);
+  const timeoutMs = Math.max(5, Number.isFinite(rawTimeout) ? rawTimeout : 30) * 1000;
+  const retries = Math.max(1, Number.isFinite(rawRetries) ? Math.floor(rawRetries) : 3);
+  const retryDelayMs = Math.max(1, Number.isFinite(rawDelay) ? rawDelay : 10) * 1000;
   const tz = city.timezone || 'Asia/Tehran';
 
   const url =
@@ -324,15 +332,14 @@ export async function fetchWeatherData(city, date, networkCfg = {}) {
 
   let lastErr = null;
   for (let attempt = 1; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
       const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timer);
       if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
       const json = await res.json();
       const q = json.hourly;
-      if (!q || !Array.isArray(q.time)) throw new Error('پاسخ نامعتبر از Open-Meteo');
+      if (!q || !Array.isArray(q.time)) throw new Error('Invalid response from Open-Meteo');
       const hours = q.time.map((t, i) => ({
         h: +t.slice(11, 13),
         t: q.temperature_2m?.[i],
@@ -343,7 +350,7 @@ export async function fetchWeatherData(city, date, networkCfg = {}) {
         wind: q.wind_speed_10m?.[i],
         uv: q.uv_index?.[i],
       }));
-      if (!hours.some((x) => ok(x.t))) throw new Error('داده‌ای برای این تاریخ در Open-Meteo یافت نشد');
+      if (!hours.some((x) => ok(x.t))) throw new Error('No temperature data found in Open-Meteo for this date');
       const sunrise = parseIsoHour(json.daily?.sunrise?.[0]);
       const sunset = parseIsoHour(json.daily?.sunset?.[0]);
       return {
@@ -363,9 +370,11 @@ export async function fetchWeatherData(city, date, networkCfg = {}) {
       if (attempt < retries) {
         await new Promise((r) => setTimeout(r, retryDelayMs * attempt));
       }
+    } finally {
+      clearTimeout(timer);
     }
   }
-  throw lastErr || new Error('خطا در دریافت اطلاعات از Open-Meteo');
+  throw lastErr || new Error('Failed to fetch weather data from Open-Meteo');
 }
 
 /* ===== Geometry & SVG Helpers ===== */
@@ -447,7 +456,7 @@ export function buildPosterSvg(data, posterCfg = {}, options = {}) {
   const top = (a) => (a.length ? Math.max(...a) : null);
 
   const temps = get('t');
-  if (!temps.length) throw new Error('دمایی در داده وجود ندارد');
+  if (!temps.length) throw new Error('No temperature data available to render');
   const lo = Math.min(...temps);
   const hi = Math.max(...temps);
   const avgTemp = avg(temps);
@@ -506,7 +515,11 @@ export function buildPosterSvg(data, posterCfg = {}, options = {}) {
       ? 'نیمه‌شب'
       : `ساعت <tspan class="VZ" font-weight="800">${fa(wet.h)}</tspan>`
     : '';
-  const autoHeadline = pool[(Math.floor(Date.parse(data.date) / 864e5) + phraseOffset) % pool.length]
+  const dayIndex = Math.floor(Date.parse(data.date) / 864e5);
+  const baseIdx = Number.isFinite(dayIndex) ? dayIndex : 0;
+  const safeOffset = Number.isFinite(Number(phraseOffset)) ? Math.trunc(Number(phraseOffset)) : 0;
+  const poolIdx = (((baseIdx + safeOffset) % pool.length) + pool.length) % pool.length;
+  const autoHeadline = pool[poolIdx]
     .replace('{t}', when)
     .replace('{city}', esc(data.city));
   const headline = cfg.custom_headline?.trim() ? esc(cfg.custom_headline.trim()) : autoHeadline;
@@ -515,11 +528,16 @@ export function buildPosterSvg(data, posterCfg = {}, options = {}) {
   const targetNoon = new Date(`${data.date}T12:00:00Z`);
   const day = formatCalendarParts(targetNoon, tz, cfg.calendar);
   const nowParts = formatCalendarParts(nowDate, tz, cfg.calendar);
-  const timeNow = new Intl.DateTimeFormat('fa-IR', {
-    timeZone: tz,
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(nowDate);
+  let timeNow;
+  try {
+    timeNow = new Intl.DateTimeFormat('fa-IR', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(nowDate);
+  } catch {
+    throw new Error(`Invalid timezone: ${tz}`);
+  }
 
   // Dynamically size long city names so they never collide with the date header
   const cityLen = [...String(data.city || '')].length;
@@ -528,7 +546,7 @@ export function buildPosterSvg(data, posterCfg = {}, options = {}) {
     ? `یک شبانه‌روز زیر آسمان ${esc(data.region)}`
     : `گزارش ۲۴ ساعته هواشناسی ${esc(data.city)}`;
 
-  let s = `<style>${fontCSS}
+  let s = `<style>
     .VZ{font-family:Vazirmatn,Tahoma}.LZ{font-family:Lalezar,Vazirmatn,Tahoma}</style>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>

@@ -1,6 +1,7 @@
 {
   "name": "weather-poster-telegram",
-  "version": "2.0.0",
+  "version": "2.2.0",
+  "private": true,
   "description": "Configurable Persian (RTL) daily weather infographic poster generator and Telegram sender powered by Open-Meteo",
   "type": "module",
   "scripts": {

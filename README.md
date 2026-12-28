@@ -71,7 +71,7 @@ http://127.0.0.1:8000
 ```
 
 در پنل وب می‌توانید:
-- **شهر و موقعیت:** هر شهری را جستجو کنید یا از شهرهای پرکاربرد انتخاب نمایید و نام فارسی/منطقهٔ نمایشی را ویرایش کنید.
+- **شهر و موقعیت:** هر شهری را جستجو کنید و نام فارسی/منطقهٔ نمایشی را ویرایش کنید.
 - **کیفیت و ظاهر:** سطح کیفیت (از `1200×1600` تا `4800×6400` یا عرض دلخواه)، ذخیرهٔ SVG، تم رنگی (خودکار یا دستی)، تقویم (شمسی/میلادی)، واحد دما (`°C`/`°F`) و واحد باد (`km/h`/`m/s`/`mph`) را تنظیم کنید.
 - **تلگرام و کپشن:** توکن ربات را تست کنید، لیست گروه‌ها/کانال‌ها را خودکار پیدا کنید، حالت ارسال (`document`/`photo`/`both`) و قالب کپشن را بچینید.
 - **پیش‌نمایش و ارسال زنده:** پیش‌نمایش سریع بگیرید، رندر با کیفیت اصلی انجام دهید و مستقیم به تلگرام بفرستید.
@@ -131,6 +131,9 @@ bash scripts/run-daily.sh
 # تست موتور تولید پوستر (Node.js)
 npm run test:node
 
+# نصب وابستگی‌های تست پایتون (برای TestClient)
+.venv/bin/pip install -r requirements-dev.txt
+
 # تست تنظیمات و APIهای پنل وب (Python)
 .venv/bin/python -m unittest discover -s tests -v
 ```
@@ -141,8 +144,11 @@ npm run test:node
 
 ```text
 weather-poster-telegram/
-├── assets/fonts/           # فونت‌های Vazirmatn و Lalezar با مجوز SIL OFL
+├── assets/fonts/           # فونت‌های Vazirmatn و Lalezar با فایل‌های مجوز SIL OFL
+│   ├── Lalezar-LICENSE.txt
+│   └── Vazirmatn-LICENSE.txt
 ├── output/                 # فایل‌های PNG/SVG تولیدشده (در git نادیده گرفته می‌شود)
+│   └── .gitkeep
 ├── scripts/
 │   ├── setup.sh            # راه‌اندازی خودکار (.venv + npm + config)
 │   ├── run-web.sh          # اجرای پنل وب FastAPI
@@ -151,17 +157,23 @@ weather-poster-telegram/
 ├── src/
 │   ├── poster-engine.mjs   # موتور خالص تولید SVG و محاسبات هواشناسی
 │   ├── render-poster.mjs   # رندر CLI با @resvg/resvg-js
-│   ├── poster-auto.html    # صفحهٔ پیش‌نمایش مستقیم در مرورگر
+│   ├── poster-auto.html    # صفحهٔ پیش‌نمایش محلی برای توسعه
 │   ├── config_manager.py   # اعتبارسنجی تنظیمات (Pydantic) و قالب‌بندی کپشن
 │   ├── telegram.py         # کلاینت تمیز Telegram Bot API
 │   └── runner.py           # هماهنگ‌کنندهٔ رندر و ارسال
 ├── tests/                  # تست‌های واحد Node.js و Python
 ├── web/
+│   ├── __init__.py
 │   ├── app.py              # بک‌اند FastAPI پنل مدیریت
 │   └── templates/index.html# رابط کاربری مدرن و فارسی (RTL)
-├── config.example.json
 ├── .env.example
+├── .gitattributes
+├── .gitignore
+├── config.example.json
+├── LICENSE
+├── package-lock.json
 ├── package.json
+├── requirements-dev.txt
 └── requirements.txt
 ```
 
@@ -177,4 +189,4 @@ weather-poster-telegram/
 
 ## 📄 مجوزها
 
-کد پروژه تحت مجوز **MIT** منتشر شده است. فونت‌های `Vazirmatn` و `Lalezar` تحت مجوز **SIL Open Font License** در مسیر `assets/fonts/` قرار دارند (`Vazirmatn-LICENSE.txt`).
+کد پروژه تحت مجوز **MIT** منتشر شده است ([LICENSE](LICENSE)). فونت‌های `Vazirmatn` و `Lalezar` تحت مجوز **SIL Open Font License 1.1** در مسیر `assets/fonts/` قرار دارند ([Vazirmatn-LICENSE.txt](assets/fonts/Vazirmatn-LICENSE.txt) و [Lalezar-LICENSE.txt](assets/fonts/Lalezar-LICENSE.txt)).

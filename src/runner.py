@@ -53,29 +53,37 @@ def render_poster(
     if phrase:
         cmd.extend(["--phrase", str(phrase)])
 
-    proc = subprocess.run(
-        cmd,
-        cwd=str(ROOT_DIR),
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+    child_env = {k: v for k, v in os.environ.items() if not k.startswith("TELEGRAM_")}
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(ROOT_DIR),
+            env=child_env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"Poster render timed out after {timeout}s") from exc
     stdout = proc.stdout.strip()
     stderr = proc.stderr.strip()
 
     if proc.returncode != 0:
-        err_msg = stderr or stdout or f"رندر با کد خطای {proc.returncode} متوقف شد"
+        err_msg = stderr or stdout or f"Poster render failed with exit code {proc.returncode}"
         try:
             parsed_err = json.loads(stderr or stdout)
-            err_msg = parsed_err.get("error", err_msg)
-        except Exception:
+            if isinstance(parsed_err, dict):
+                err_msg = parsed_err.get("error", err_msg)
+        except (json.JSONDecodeError, TypeError):
             pass
         raise RuntimeError(err_msg)
 
     try:
         return json.loads(stdout.splitlines()[-1])
     except Exception as exc:
-        raise RuntimeError(f"خروجی رندر قابل خواندن نبود: {stdout[:200]}") from exc
+        raise RuntimeError(f"Failed to parse render output: {stdout[:200]}") from exc
 
 
 def render_and_send(
@@ -83,13 +91,29 @@ def render_and_send(
     date: str | None = None,
     width: int | None = None,
     quality: str | None = None,
+    theme: str | None = None,
+    save_svg: bool | None = None,
     send: bool = True,
     caption_override: str | None = None,
     cfg: AppConfig | None = None,
+    override_env: bool = False,
 ) -> dict[str, Any]:
-    load_env_into_os()
+    load_env_into_os(override=override_env)
     cfg = cfg or load_config()
-    render_res = render_poster(date=date, width=width, quality=quality)
+    render_timeout = max(
+        120,
+        cfg.network.timeout_seconds * cfg.network.retries
+        + cfg.network.retry_delay_seconds * max(0, cfg.network.retries - 1)
+        + 60,
+    )
+    render_res = render_poster(
+        date=date,
+        width=width,
+        quality=quality,
+        theme=theme,
+        save_svg=save_svg,
+        timeout=render_timeout,
+    )
     caption = (
         caption_override
         if caption_override is not None
@@ -104,7 +128,7 @@ def render_and_send(
         token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
         chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
         if not token or not chat_id:
-            raise RuntimeError("TELEGRAM_BOT_TOKEN یا TELEGRAM_CHAT_ID در فایل .env تنظیم نشده است")
+            raise RuntimeError("TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured in .env")
         tg_res = send_poster(
             chat_id,
             render_res["png"],
@@ -116,15 +140,31 @@ def render_and_send(
         )
         result["telegram"] = tg_res
         if not tg_res.get("ok"):
-            raise RuntimeError(tg_res.get("description") or "ارسال به تلگرام ناموفق بود")
+            raise RuntimeError(tg_res.get("description") or "Failed to send poster to Telegram")
     return result
+
+
+def _parse_width(value: str) -> int:
+    width = int(value)
+    if width < 600 or width > 6000:
+        raise argparse.ArgumentTypeError("Output width must be between 600 and 6000 pixels")
+    return width
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render Persian weather poster and optionally send via Telegram.")
     parser.add_argument("--date", default=os.environ.get("POSTER_DATE") or None, help="Target date (YYYY-MM-DD)")
-    parser.add_argument("--width", type=int, default=None, help="Override output width in pixels (600-6000)")
+    parser.add_argument("--width", type=_parse_width, default=None, help="Override output width in pixels (600-6000)")
     parser.add_argument("--quality", choices=["low", "medium", "high", "ultra"], default=None, help="Quality preset")
+    parser.add_argument(
+        "--theme",
+        choices=["auto", "clear", "partly", "cloud", "fog", "rain", "snow", "storm"],
+        default=None,
+        help="Override poster theme",
+    )
+    svg_group = parser.add_mutually_exclusive_group()
+    svg_group.add_argument("--save-svg", dest="save_svg", action="store_true", default=None, help="Save SVG alongside PNG")
+    svg_group.add_argument("--no-svg", dest="save_svg", action="store_false", help="Disable SVG output")
     parser.add_argument("--send", action="store_true", help="Send rendered poster to Telegram")
     parser.add_argument("--caption", default=os.environ.get("POSTER_CAPTION") or None, help="Override Telegram caption")
     args = parser.parse_args(argv)
@@ -134,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
             date=args.date,
             width=args.width,
             quality=args.quality,
+            theme=args.theme,
+            save_svg=args.save_svg,
             send=args.send,
             caption_override=args.caption,
         )

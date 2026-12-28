@@ -27,6 +27,43 @@ import {
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(here, '..');
 
+function isValidCalendarDate(dateStr) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function assertSafeOutputPath(outPng, root) {
+  const outputDir = path.resolve(root, 'output');
+  const resolvedOut = path.resolve(outPng);
+  if (!resolvedOut.startsWith(outputDir + path.sep)) {
+    throw new Error(`Output path must be inside output/: ${outPng}`);
+  }
+  if (!/\.png$/i.test(resolvedOut)) {
+    throw new Error('Output filename must end with .png');
+  }
+  // Check symlinks on target or existing ancestors inside outputDir
+  if (fs.existsSync(outputDir)) {
+    const realOutputDir = fs.realpathSync(outputDir);
+    let cursor = resolvedOut;
+    while (!fs.existsSync(cursor) && cursor !== outputDir) {
+      cursor = path.dirname(cursor);
+    }
+    if (fs.existsSync(cursor)) {
+      const stat = fs.lstatSync(cursor);
+      if (stat.isSymbolicLink()) {
+        throw new Error('Refusing to write through symlink');
+      }
+      const realCursor = fs.realpathSync(cursor);
+      if (realCursor !== realOutputDir && !realCursor.startsWith(realOutputDir + path.sep)) {
+        throw new Error('Output path escapes output/ directory');
+      }
+    }
+  }
+  return resolvedOut;
+}
+
 function parseArgs(argv) {
   const opts = {
     date: null,
@@ -36,21 +73,34 @@ function parseArgs(argv) {
     theme: null,
     saveSvg: null,
     config: path.join(rootDir, 'config.json'),
+    configExplicit: false,
     phrase: 0,
+  };
+  const requireValue = (flag, idx) => {
+    const val = argv[idx + 1];
+    if (val === undefined || val === '' || val.startsWith('-')) {
+      throw new Error(`Option ${flag} requires a value`);
+    }
+    return val;
   };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--date' && argv[i + 1]) opts.date = argv[++i];
-    else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
-    else if (a === '--width' && argv[i + 1]) opts.width = Number(argv[++i]);
-    else if (a === '--quality' && argv[i + 1]) opts.quality = argv[++i];
-    else if (a === '--theme' && argv[i + 1]) opts.theme = argv[++i];
-    else if (a === '--config' && argv[i + 1]) opts.config = argv[++i];
-    else if (a === '--phrase' && argv[i + 1]) opts.phrase = Number(argv[++i]) || 0;
+    if (a === '--date') { opts.date = requireValue(a, i++); }
+    else if (a === '--out') { opts.out = requireValue(a, i++); }
+    else if (a === '--width') { opts.width = Number(requireValue(a, i++)); }
+    else if (a === '--quality') { opts.quality = requireValue(a, i++); }
+    else if (a === '--theme') { opts.theme = requireValue(a, i++); }
+    else if (a === '--config') { opts.config = requireValue(a, i++); opts.configExplicit = true; }
+    else if (a === '--phrase') {
+      const raw = Number(requireValue(a, i++));
+      if (!Number.isInteger(raw) || raw < 0) throw new Error('--phrase must be a non-negative integer');
+      opts.phrase = raw;
+    }
     else if (a === '--save-svg') opts.saveSvg = true;
     else if (a === '--no-svg') opts.saveSvg = false;
-    else if (!a.startsWith('-')) positional.push(a);
+    else if (a.startsWith('-')) throw new Error(`Unknown option: ${a}`);
+    else positional.push(a);
   }
   if (!opts.date && positional[0]) opts.date = positional[0];
   if (!opts.out && positional[1]) opts.out = positional[1];
@@ -58,9 +108,12 @@ function parseArgs(argv) {
   return opts;
 }
 
-function loadConfig(configPath) {
+function loadConfig(configPath, explicit = false) {
   if (fs.existsSync(configPath)) {
     return mergeConfig(JSON.parse(fs.readFileSync(configPath, 'utf8')));
+  }
+  if (explicit) {
+    throw new Error(`Config file not found: ${path.basename(configPath)}`);
   }
   const examplePath = path.join(rootDir, 'config.example.json');
   if (fs.existsSync(examplePath)) {
@@ -90,12 +143,12 @@ function discoverFonts() {
 async function main() {
   const startedAt = Date.now();
   const opts = parseArgs(process.argv.slice(2));
-  const cfg = loadConfig(opts.config);
+  const cfg = loadConfig(opts.config, opts.configExplicit);
 
   const tz = cfg.city.timezone || 'Asia/Tehran';
   const date = opts.date || process.env.POSTER_DATE || formatLocalDate(tz);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    throw new Error(`فرمت تاریخ نامعتبر است (باید YYYY-MM-DD باشد): ${date}`);
+  if (!isValidCalendarDate(date)) {
+    throw new Error(`Invalid calendar date (expected YYYY-MM-DD): ${date}`);
   }
 
   const width = resolveWidth(
@@ -111,10 +164,24 @@ async function main() {
   }
 
   const slug = slugifyCity(cfg.city);
-  const defaultFilename = (cfg.output.filename_template || 'weather-{slug}-{date}.png')
+  const rawTemplate = String(cfg.output.filename_template || 'weather-{slug}-{date}.png').trim();
+  const defaultFilename = rawTemplate
     .replaceAll('{slug}', slug)
     .replaceAll('{date}', date);
-  const outPng = path.resolve(rootDir, opts.out || path.join('output', defaultFilename));
+  if (
+    !defaultFilename ||
+    defaultFilename.startsWith('.') ||
+    defaultFilename.includes('/') ||
+    defaultFilename.includes('\\') ||
+    defaultFilename.includes('..') ||
+    !/\.png$/i.test(defaultFilename)
+  ) {
+    throw new Error('Invalid output filename (must be a simple .png filename)');
+  }
+  const candidateOut = opts.out
+    ? path.resolve(rootDir, opts.out)
+    : path.resolve(rootDir, 'output', defaultFilename);
+  const outPng = assertSafeOutputPath(candidateOut, rootDir);
   fs.mkdirSync(path.dirname(outPng), { recursive: true });
 
   const weatherData = await fetchWeatherData(cfg.city, date, cfg.network);

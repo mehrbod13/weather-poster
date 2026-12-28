@@ -1,19 +1,30 @@
 #!/usr/bin/env bash
-# راه‌اندازی کامل پروژه: ساخت محیط مجازی پایتون (.venv)، نصب وابستگی‌های Node و Python،
-# و ایجاد فایل‌های اولیه config.json و .env در صورت نبودن.
+# Full project setup: create Python virtual environment (.venv), install Node & Python deps,
+# and initialize config.json and .env from examples if missing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo "==> بررسی پیش‌نیازها (Node.js و Python 3)..."
-command -v node >/dev/null 2>&1 || { echo "❌ Node.js (نسخه ۱۸ یا بالاتر) نصب نیست."; exit 1; }
-command -v npm >/dev/null 2>&1 || { echo "❌ npm نصب نیست."; exit 1; }
-command -v python3 >/dev/null 2>&1 || { echo "❌ Python 3 نصب نیست."; exit 1; }
+echo "==> Checking prerequisites (Node.js >= 18 and Python >= 3.10)..."
+command -v node >/dev/null 2>&1 || { echo "Error: Node.js (>= 18) is not installed." >&2; exit 1; }
+command -v npm >/dev/null 2>&1 || { echo "Error: npm is not installed." >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "Error: Python 3 is not installed." >&2; exit 1; }
 
-echo "==> نصب وابستگی‌های Node.js..."
+NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
+if [ "$NODE_MAJOR" -lt 18 ]; then
+  echo "Error: Node.js >= 18 is required (found $(node -v))." >&2
+  exit 1
+fi
+
+python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' || {
+  echo "Error: Python >= 3.10 is required." >&2
+  exit 1
+}
+
+echo "==> Installing Node.js dependencies..."
 npm install
 
-echo "==> ایجاد و به‌روزرسانی محیط مجازی پایتون (.venv)..."
-if [ ! -d .venv ]; then
+echo "==> Creating/updating Python virtual environment (.venv)..."
+if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv
 fi
 .venv/bin/python -m pip install --upgrade pip -q
@@ -21,17 +32,16 @@ fi
 
 if [ ! -f config.json ]; then
   cp config.example.json config.json
-  echo "==> فایل config.json از روی نمونه ساخته شد."
+  echo "==> Created config.json from config.example.json."
 fi
 
 if [ ! -f .env ]; then
-  cp .env.example .env
-  chmod 600 .env
-  echo "==> فایل .env از روی نمونه ساخته شد (توکن و chat_id را در آن یا در پنل وب وارد کنید)."
+  install -m 600 .env.example .env
+  echo "==> Created .env from .env.example (set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)."
 fi
 
 echo ""
-echo "✅ راه‌اندازی با موفقیت انجام شد!"
-echo "   برای باز کردن پنل وب اجرا کنید:  bash scripts/run-web.sh"
-echo "   برای رندر تکی پوستر اجرا کنید:   bash scripts/render-only.sh"
-echo "   برای رندر و ارسال روزانه:        bash scripts/run-daily.sh"
+echo "Setup complete."
+echo "  Web dashboard:          bash scripts/run-web.sh"
+echo "  Render poster only:     bash scripts/render-only.sh"
+echo "  Render and send daily:  bash scripts/run-daily.sh"

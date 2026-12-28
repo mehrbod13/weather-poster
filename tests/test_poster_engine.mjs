@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   buildPosterSvg,
+  esc,
   getTimezoneOffsetMinutes,
   prepareSvgForResvg,
   resolveWidth,
@@ -60,21 +62,33 @@ test('sunTimes computes valid local times for non-Iran timezones', () => {
   assert.ok(tokyo.set > 18 && tokyo.set < 20, `unexpected Tokyo sunset: ${tokyo.set}`);
 });
 
-test('buildPosterSvg renders non-Rasht city cleanly with custom units and RTL prep', () => {
-  const data = sampleWeather();
-  const { innerSvg, metadata } = buildPosterSvg(data, {
-    theme: 'rain',
-    temperature_unit: 'fahrenheit',
-    wind_unit: 'ms',
-    calendar: 'jalali',
-    show_headline: true,
-    show_footer_source: true,
-  });
+test('esc escapes HTML/XML special characters including single quotes', () => {
+  assert.equal(esc(`<tag a="1" b='2'>&`), '&lt;tag a=&quot;1&quot; b=&#39;2&#39;&gt;&amp;');
+});
 
-  assert.ok(innerSvg.includes('شیراز'));
-  assert.ok(!innerSvg.includes('رشت'));
+test('buildPosterSvg renders non-default city cleanly with custom units, escaping, and negative phraseOffset', () => {
+  const data = sampleWeather({
+    city: 'شیراز <x>',
+    region: "فارس 'A&B'",
+  });
+  const { innerSvg, metadata } = buildPosterSvg(
+    data,
+    {
+      theme: 'rain',
+      temperature_unit: 'fahrenheit',
+      wind_unit: 'ms',
+      calendar: 'jalali',
+      show_headline: true,
+      custom_headline: '<script>alert(1)</script>',
+      show_footer_source: true,
+    },
+    { phraseOffset: -3, fontCSS: '</style><script>bad()</script>' }
+  );
+
+  assert.ok(innerSvg.includes('شیراز &lt;x&gt;'));
+  assert.ok(innerSvg.includes('&#39;A&amp;B&#39;'));
+  assert.ok(!innerSvg.includes('<script>'));
   assert.ok(innerSvg.includes('متر بر ثانیه'));
-  assert.equal(metadata.city, 'شیراز');
   assert.equal(metadata.weather.temperature_unit, '°F');
   assert.equal(metadata.weather.wind_unit, 'm/s');
   assert.equal(metadata.weather.theme_used, 'rain');
@@ -83,4 +97,20 @@ test('buildPosterSvg renders non-Rasht city cleanly with custom units and RTL pr
   assert.ok(resvgSvg.includes('width="2400" height="3200"'));
   assert.ok(resvgSvg.includes('\u202b'));
   assert.ok(resvgSvg.includes('\u202c'));
+});
+
+test('render-poster.mjs rejects path traversal, non-png output, unknown flags, and invalid dates', () => {
+  const cases = [
+    ['--out', '../escape.png'],
+    ['--out', 'output/noext'],
+    ['--bogus', 'value'],
+    ['--date', '2026-02-31'],
+    ['--phrase', '-1'],
+  ];
+  for (const args of cases) {
+    const res = spawnSync(process.execPath, ['src/render-poster.mjs', ...args], {
+      encoding: 'utf8',
+    });
+    assert.notEqual(res.status, 0, `expected failure for args: ${args.join(' ')}`);
+  }
 });
