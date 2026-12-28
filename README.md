@@ -324,7 +324,11 @@ weather-poster/
 │   └── runner.py            # Render & send orchestrator
 ├── tests/                   # Node.js & Python unit tests
 ├── web/
-│   ├── app.py               # FastAPI backend
+│   ├── app.py               # FastAPI app factory & entrypoint
+│   ├── middleware.py        # Host allowlist, CSRF & optional auth
+│   ├── schemas.py           # Pydantic request payload schemas
+│   ├── controllers/         # Thin HTTP route handlers (APIRouter)
+│   ├── services/            # Business logic & external integrations
 │   └── templates/index.html # Responsive RTL web UI
 ├── .env.example
 ├── config.example.json

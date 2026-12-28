@@ -26,8 +26,10 @@ from src.config_manager import (
 )
 from src.telegram import call as tg_call
 from src.telegram import chats_from_updates
-import web.app as web_app
-from web.app import app, mask_token
+from web.app import app
+from web.services import ServiceError
+from web.services import poster_service
+from web.services.config_service import mask_token
 
 try:
     from fastapi.testclient import TestClient
@@ -174,11 +176,11 @@ class TestConfigAndWeb(unittest.TestCase):
             link = out_dir / "link.png"
             link.symlink_to(outside)
 
-            with mock.patch.object(web_app, "OUTPUT_DIR", out_dir):
+            with mock.patch.object(poster_service, "OUTPUT_DIR", out_dir):
                 for bad in ("cron.log", ".gitkeep", "../secret.png", "a\\b.png", "x\x00y.png", "link.png"):
                     with self.subTest(bad=bad):
-                        with self.assertRaises(Exception):
-                            web_app._safe_output_file(bad)
+                        with self.assertRaises(ServiceError):
+                            poster_service.safe_output_file(bad)
 
     def test_chats_from_updates_includes_private_and_sorts_recent_first(self):
         updates = {
@@ -233,7 +235,7 @@ class TestConfigAndWeb(unittest.TestCase):
                 mock.patch("src.config_manager.CONFIG_PATH", cfg_path),
                 mock.patch("src.config_manager.ENV_PATH", env_path),
                 mock.patch("src.config_manager.OUTPUT_DIR", out_dir),
-                mock.patch.object(web_app, "OUTPUT_DIR", out_dir),
+                mock.patch.object(poster_service, "OUTPUT_DIR", out_dir),
                 mock.patch.dict(os.environ, {}, clear=False),
             ):
                 client = TestClient(app)
