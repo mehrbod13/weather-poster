@@ -1,6 +1,6 @@
 <div align="center">
 
-# Weather Poster Telegram
+# Weather Poster
 
 **تولید و ارسال خودکار پوستر اینفوگرافیک ۲۴ ساعتهٔ هواشناسی به زبان فارسی در تلگرام**
 
@@ -155,7 +155,7 @@ bash scripts/run-daily.sh
 <div dir="ltr" align="left">
 
 ```cron
-0 6 * * * cd '/path/to/weather-poster-telegram' && TZ='Asia/Tehran' bash scripts/run-daily.sh >> output/cron.log 2>&1
+0 6 * * * cd '/path/to/weather-poster' && TZ='Asia/Tehran' bash scripts/run-daily.sh >> output/cron.log 2>&1
 ```
 
 </div>
@@ -208,7 +208,7 @@ npm run test:node
 <div dir="ltr" align="left">
 
 ```text
-weather-poster-telegram/
+weather-poster/
 ├── assets/
 │   ├── fonts/               # Vazirmatn & Lalezar (SIL OFL 1.1)
 │   └── images/              # README posters & dashboard screenshots

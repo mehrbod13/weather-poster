@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FastAPI web dashboard backend for Weather Poster Telegram."""
+"""FastAPI web dashboard backend for Weather Poster."""
 
 from __future__ import annotations
 

@@ -311,7 +311,7 @@ def build_schedule_snippets(cfg: AppConfig, root_dir: pathlib.Path = ROOT_DIR) -
     systemd_exec_quoted = f'"{_systemd_escape(systemd_exec)}"' if any(c.isspace() for c in systemd_exec) else _systemd_escape(systemd_exec)
     systemd_service = (
         "[Unit]\n"
-        "Description=Daily Persian Weather Poster Telegram Sender\n"
+        "Description=Daily Persian Weather Poster\n"
         "After=network-online.target\n\n"
         "[Service]\n"
         "Type=oneshot\n"
